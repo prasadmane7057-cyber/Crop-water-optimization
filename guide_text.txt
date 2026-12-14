@@ -1,0 +1,290 @@
+CROP WATER OPTIMIZATIONStep-by-Step Implementation GuidancePractical guide from project setup to evaluation and reviewFocus: dataset → shared irrigation algorithm → comparison → prediction → dashboard
+How to use this guide
+Follow the steps in order. Do not begin by building a complex AI model or waiting for the hardware team’s final dataset. First define the crop, data fields, baseline and shared decision logic. Use a small starter dataset while partner data is being prepared. Clearly label every value as measured, sourced, simulated or assumed.
+Current-semester emphasis from the faculty discussion: obtain or create a starter dataset, define the inputs, agree on one core irrigation algorithm with the hardware/automation team, compare traditional and proposed irrigation, and make a defensible estimate of water-use and possible yield effects. Full hardware automation may be a later integration task.
+Phase 1 — Define the project
+Step 1. Select one starter crop and scenario
+Pick one crop first; do not attempt all crops at once. Use a crop and region for which you can find reasonable data.
+Record the region, season, growth-stage assumptions, plot area, irrigation method and comparison period.
+Write the exact research question: “Compared with the documented traditional irrigation baseline, how does the proposed data-informed method change irrigation amount/timing, water use and estimated crop yield?”
+Deliverable: one-page scope note with crop, region, baseline and target outcomes.
+Step 2. Define success criteria before coding
+Question
+Measure
+Rule
+Does the method use less water?
+Water applied (mm or litres) and water-saving %
+Compare same crop, area and period.
+Does it protect yield?
+Measured yield or validated model estimate
+Do not claim yield gains from irrigation quantity alone.
+Is the model useful?
+MAE/RMSE for numeric predictions or precision/recall/F1 for irrigation yes/no
+Compare against a simple baseline.
+Can the teams reproduce decisions?
+Same inputs produce same output
+Software and hardware teams use the same algorithm specification.
+Phase 2 — Build the starter dataset
+Step 3. Create a data dictionary
+Column
+Example unit/type
+Required?
+Purpose
+date
+YYYY-MM-DD
+Yes
+Time ordering
+crop_type
+text/category
+Yes
+Crop-specific demand
+growth_stage
+category
+Recommended
+Stage-dependent demand
+soil_moisture
+% or m³/m³
+Yes if available
+Current soil-water state
+temperature_c
+°C
+Recommended
+Weather demand
+relative_humidity_pct
+%
+Recommended
+Weather demand
+rainfall_mm
+mm/day
+Recommended
+Water input
+forecast_rain_mm
+mm over stated horizon
+Recommended
+Avoid unnecessary irrigation
+et0_mm_day
+mm/day
+If available
+Scientific water demand calculation
+traditional_irrigation_mm
+mm per event/period
+Yes for comparison
+Baseline
+proposed_irrigation_mm
+mm per event/period
+Calculated later
+Candidate method output
+irrigation_method
+drip/sprinkler/flood/etc.
+Recommended
+Efficiency assumptions
+water_available_l
+litres per period
+If optimizing allocation
+Resource constraint
+yield_kg_ha
+kg/ha per harvest
+Only if reliable data exists
+Yield comparison
+source_type
+measured/public/synthetic/assumed
+Yes
+Traceability
+Step 4. Get or create data
+Search for a crop-water or agricultural dataset with documented source, crop, dates, units and outcome labels.
+If no suitable dataset is available, create a small synthetic dataset only to test code and workflow. Mark every row as synthetic.
+Collect weather from a suitable weather source/API where available; preserve timestamps and location assumptions.
+Do not invent yield labels for training a real model. Without real or validated yield outcomes, you can evaluate water recommendations but cannot train a trustworthy yield predictor.
+Keep the initial dataset separate from the partner team’s later dataset. Do not combine them until columns, units, ranges and definitions have been checked.
+Step 5. Validate the dataset
+Check missing values, duplicate records, impossible values, units and inconsistent timestamps.
+Check whether soil moisture is a percentage, volumetric water content, or a sensor-specific reading; do not treat these as interchangeable.
+Make sure rainfall and irrigation refer to the same time period as the water-balance calculation.
+Use a source column and a short data README.
+Deliverable: clean CSV plus data dictionary and data-quality notes.
+Phase 3 — Define the shared algorithm
+Step 6. Hold an algorithm-alignment meeting with the hardware team
+Agree on the input names, units, missing-data handling, calculation method, thresholds and output fields.
+Agree that the software and hardware teams use the same decision logic; hardware may implement it differently but must not silently change the rules.
+Document algorithm version, for example CWO-Algorithm v1.0, and keep changes in a shared document.
+Deliverable: signed-off algorithm specification or meeting notes.
+Step 7. Choose a scientifically defensible baseline calculation
+A common starting point for crop water demand is ETc = ET0 × Kc, where ET0 is reference evapotranspiration and Kc is a crop coefficient selected for the crop and growth stage. This is a crop-water estimate, not by itself the final irrigation depth.
+A simplified conceptual water balance is:
+Net irrigation need ≈ crop water demand − effective rainfall − usable soil-water contribution
+The exact calculation must be selected for the chosen crop and data. Account for the time period, root-zone water balance, irrigation efficiency and soil-water limits where data permits. Do not mix a daily ET estimate with weekly rainfall or irrigation without converting them to a common period.
+Step 8. Write the decision rules before training ML
+Read crop type and growth stage.
+Read soil moisture and its timestamp.
+Read recent rainfall, forecast rainfall and weather inputs.
+Estimate crop-water demand using the agreed method.
+Estimate effective rainfall and available soil water if supported by the dataset.
+Estimate irrigation deficit, with consistent units and period.
+Check the agreed soil-moisture threshold and water availability constraints.
+Return irrigation status, amount, timing window if supported, and reason.
+Log all inputs and outputs so software and hardware can test the same cases.
+Step 9. Create shared test cases
+Test case
+Input scenario
+Expected behaviour
+A
+Soil moisture adequate; meaningful rain expected
+Usually no immediate irrigation, subject to crop/soil rule
+B
+Soil moisture low; little/no rain expected
+Irrigation likely, if water is available
+C
+Soil moisture low; heavy rain forecast
+Reassess timing; avoid automatic irrigation without checking rainfall reliability
+D
+Water supply below total demand
+Create a constrained allocation or report deficit
+E
+Missing critical inputs
+Flag insufficient data; do not fabricate a confident recommendation
+F
+Same inputs in software and hardware test
+Decision should match the shared specification
+Deliverable: a simple test sheet with input values, expected outputs and actual outputs.
+Phase 4 — Implement a baseline before AI
+Step 10. Build a rule-based or water-balance baseline
+Implement the agreed water calculation and decision rules in a small script first.
+Return the recommended amount with units, period, reason and a data-quality flag.
+Test it on all shared test cases.
+Do not claim this first version is AI; it is the transparent baseline against which an ML model can be evaluated.
+Step 11. Create the traditional irrigation baseline
+Record the traditional schedule and water amount from actual records if possible.
+If actual records are unavailable, state that the traditional baseline is an assumed scenario and justify the assumption.
+Use the same crop, plot area, time period and weather scenario when comparing traditional and proposed irrigation.
+Deliverable: a table of traditional versus proposed water amount and timing for each comparable scenario.
+Phase 5 — Add machine learning only if justified
+Step 12. Define the prediction target
+Possible target
+Meaning
+Data needed
+Irrigation need (classification)
+0 = no irrigation; 1 = irrigation needed
+Reliable labelled examples of irrigation decisions/need
+Water amount (regression)
+Estimate water amount for a defined period and area
+Reliable historical recommended/applied amount with input features and context
+Yield (regression)
+Estimate yield under specified conditions
+Reliable yield outcomes plus crop, weather, soil, irrigation and management context
+Choose one target first. Do not train a model to predict a target that does not exist in your data. If you have no trustworthy yield labels, do not claim the ML model predicts yield.
+Step 13. Train and evaluate a candidate model
+Create a simple baseline first, such as the water-balance method or a rule-based decision.
+Split data so test examples are genuinely unseen. For time-series records, use chronological splits; where appropriate, keep entire farms/fields separate to test generalization.
+Train a candidate such as Random Forest only after checking the dataset size, target quality and leakage risks.
+For a numeric target, report MAE/RMSE and compare with the baseline. For irrigation classification, report precision, recall, F1 and confusion matrix.
+Keep model features limited to values available at decision time. Do not include future observations that would leak the answer.
+If the model does not outperform the baseline reliably, retain the baseline and report the result honestly.
+Step 14. Keep prediction separate from the final decision
+The model output is one input to the decision engine. The final decision must also respect the shared water-balance logic, soil moisture, expected rainfall, water availability and agreed constraints. Never allow a model prediction alone to trigger physical irrigation without safety checks.
+Phase 6 — Optional optimization and explanation
+Step 15. Add an optimization tool only if there is a real allocation problem
+If the project must allocate a limited water supply across multiple fields or time slots, define decision variables, available water, crop priority, timing windows and constraints.
+Use Google OR-Tools to find a feasible allocation under those explicitly defined rules.
+Check that the objective is clear: for example, minimize water deficit or prioritize high-stress fields while staying within available water.
+Compare optimizer results with a simple allocation baseline.
+If there is only one field and no resource constraint, a separate optimizer may not add much value yet.
+Step 16. Add explanations
+Always show human-readable rule reasons, such as low soil moisture or expected rainfall.
+If a trained ML model is used, SHAP may explain how features contributed to its prediction.
+Do not confuse feature importance with proof of cause or proof that the irrigation decision is agronomically correct.
+Phase 7 — Compare and estimate impact
+Step 17. Compare traditional and proposed scenarios
+Metric
+Formula / method
+Caution
+Water used
+Sum of applied irrigation over matching area and period
+Keep units and plot area consistent
+Water saving (%)
+(baseline water − proposed water) / baseline water × 100
+Negative means the proposed method used more water
+Yield change (%)
+(proposed yield − baseline yield) / baseline yield × 100
+Only valid if both yields are comparable and supported
+Water productivity
+Yield / consistently defined total water input
+State whether rainfall is included
+Prediction error
+MAE/RMSE or classification metrics
+Use held-out data
+Step 18. Make a tentative prediction responsibly
+Do not select an arbitrary number such as 5% yield improvement merely to fill a slide. First check crop-specific studies or run a validated crop-water simulation/analysis. Then report a target or hypothesis, its source, assumptions and uncertainty. Water saving and yield improvement are separate results; saving water can maintain yield, increase water productivity, or in some circumstances reduce yield if the crop becomes water-stressed.
+Suggested statement: “We hypothesize that the proposed irrigation decision method can reduce unnecessary irrigation compared with the documented baseline. The actual water-saving and yield effects will be estimated from the selected dataset and reported with assumptions; a field trial is needed to confirm real-world performance.”
+Phase 8 — Dashboard and integration
+Step 19. Build a minimal dashboard
+Crop setup: crop type, growth stage, field area and irrigation method.
+Input panel: soil moisture, temperature, humidity, rainfall and forecast.
+Demand panel: ET/water-demand estimate, units and time period.
+Decision panel: irrigation yes/no, recommended quantity, timing and reason.
+Comparison panel: traditional versus proposed amount and estimated water difference.
+Data-quality panel: missing values, source, timestamp and reliability warning.
+History panel: previous decisions and actual water/soil readings if available.
+Step 20. Connect to hardware only after shared tests pass
+Expose the decision logic through a clearly documented function or API.
+Agree on input/output schema with the hardware team.
+Use simulation or dry-run mode first; do not activate pumps during unvalidated tests.
+Add limits, manual override, sensor-fault handling and fail-safe behaviour before any physical actuation.
+Log requested water, delivered water (if flow sensor exists), and the later soil response.
+Test the same input cases on both implementations and compare results.
+Phase 9 — Report and review preparation
+Step 21. Prepare evidence
+Problem statement and project objective.
+Dataset source, data dictionary and data-quality summary.
+Traditional irrigation baseline and assumptions.
+Shared algorithm flowchart and specification version.
+Test-case results showing software/hardware decision consistency.
+Baseline versus proposed water use comparison.
+ML model metrics only if a valid model has been trained.
+Yield prediction only if the method and data support it.
+Limitations, risks, future scope and next steps.
+Step 22. Maintain the project diary
+Write dates, completed tasks, decisions, meeting notes, data sources, experiments, errors and next steps.
+Record whether each result is measured, public-source, simulated or assumed.
+Print and bring the diary for faculty signature as instructed.
+Suggested 4-week execution plan
+Week
+Work
+Deliverable
+Week 1
+Choose crop/scenario, define question, data dictionary, obtain starter data
+Scope note + dataset v0.1
+Week 2
+Clean data, document traditional baseline, align shared algorithm with hardware team
+Clean CSV + algorithm spec + test cases
+Week 3
+Implement water-balance/rule baseline, compare scenarios, optionally train/validate ML if data supports it
+Working script + comparison tables
+Week 4
+Prepare dashboard/prototype, estimate impact responsibly, prepare review and diary
+Demo + report + review slides
+This is a suggested plan, not a guarantee. Adjust based on semester deadlines and data availability.
+Common mistakes to avoid
+Waiting for the partner dataset before starting.
+Claiming the project is novel because no existing irrigation tools exist.
+Using different algorithms in the software and hardware implementations.
+Mixing millimetres, litres, hectares and plot areas without conversion.
+Training a yield model without reliable yield labels.
+Claiming a percentage improvement without evidence or assumptions.
+Treating weather forecasts as certain.
+Letting an ML model directly control a pump without constraints and safety checks.
+Reporting synthetic data as real field data.
+Comparing different crops, seasons, areas or time periods as if they were equivalent.
+Checklist before the next faculty review
+☐ One crop and scenario selected.
+☐ Starter dataset obtained or clearly labelled synthetic data created.
+☐ Data dictionary with units and source is ready.
+☐ Traditional irrigation baseline documented.
+☐ Shared algorithm discussion held with hardware team.
+☐ Algorithm inputs, rules, outputs and units documented.
+☐ Test cases prepared.
+☐ First baseline calculation or script runs.
+☐ Traditional-versus-proposed comparison started.
+☐ Yield improvement not claimed without supporting evidence.
+☐ Project diary updated and printed.
+Quick summary to say to the faculty
+“We are starting with a crop-wise starter dataset rather than waiting for the partner dataset. We will define the input parameters and traditional irrigation baseline, then align with the hardware team on one shared irrigation decision algorithm. First we will implement and test the scientific/rule-based baseline. If the data supports it, we will train and validate an ML model. We will compare traditional and proposed water use and only estimate yield effects when we have a defensible method. Hardware automation will execute the same agreed decision logic, and we will keep predicted results separate from measured field outcomes.”

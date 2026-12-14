@@ -1,0 +1,70 @@
+                                                 metric      value                                                                                interpretation
+0                                   Master dataset rows      10000                                                 All rows are synthetic demonstration records.
+1                                Master dataset columns         58                           Includes simulated inputs, calculated fields, and synthetic labels.
+2                                        Synthetic rows      10000                                                 No authentic field observations are included.
+3                                 Real observation rows          0                                               No real observations were downloaded or merged.
+4                                  Duplicate record IDs          0                                                                               Should be zero.
+5                          Rows with any missing values          0                                                      Generated core table should be complete.
+6                                       Crop categories          9                       Chickpea, Cotton, Maize, Onion, Rice, Soybean, Sugarcane, Tomato, Wheat
+7                                     Location contexts         10                                               Approximate city contexts, not field locations.
+8                              Negative rainfall values          0                                                                               Should be zero.
+9                        Out-of-range relative humidity          0                                                                               Should be zero.
+10                                 Important limitation  Synthetic  Not suitable as evidence of actual agricultural outcomes or for validated irrigation advice.
+11                            Missing values: record_id          0                                                              Count of missing cells in column
+12                             Missing values: field_id          0                                                              Count of missing cells in column
+13                     Missing values: observation_date          0                                                              Count of missing cells in column
+14                          Missing values: sowing_date          0                                                              Count of missing cells in column
+15                    Missing values: days_after_sowing          0                                                              Count of missing cells in column
+16                             Missing values: location          0                                                              Count of missing cells in column
+17                             Missing values: district          0                                                              Count of missing cells in column
+18                                Missing values: state          0                                                              Count of missing cells in column
+19                              Missing values: country          0                                                              Count of missing cells in column
+20                             Missing values: latitude          0                                                              Count of missing cells in column
+21                            Missing values: longitude          0                                                              Count of missing cells in column
+22                               Missing values: season          0                                                              Count of missing cells in column
+23                            Missing values: crop_type          0                                                              Count of missing cells in column
+24                         Missing values: crop_variety          0                                                              Count of missing cells in column
+25                         Missing values: growth_stage          0                                                              Count of missing cells in column
+26                            Missing values: soil_type          0                                                              Count of missing cells in column
+27                         Missing values: soil_texture          0                                                              Count of missing cells in column
+28                    Missing values: soil_moisture_pct          0                                                              Count of missing cells in column
+29                   Missing values: soil_temperature_c          0                                                              Count of missing cells in column
+30                              Missing values: soil_ph          0                                                              Count of missing cells in column
+31                         Missing values: soil_ec_dS_m          0                                                              Count of missing cells in column
+32                   Missing values: field_capacity_pct          0                                                              Count of missing cells in column
+33          Missing values: permanent_wilting_point_pct          0                                                              Count of missing cells in column
+34                  Missing values: available_water_pct          0                                                              Count of missing cells in column
+35              Missing values: soil_organic_matter_pct          0                                                              Count of missing cells in column
+36                    Missing values: air_temperature_c          0                                                              Count of missing cells in column
+37                Missing values: relative_humidity_pct          0                                                              Count of missing cells in column
+38                      Missing values: rainfall_mm_day          0                                                              Count of missing cells in column
+39                       Missing values: wind_speed_m_s          0                                                              Count of missing cells in column
+40            Missing values: solar_radiation_MJ_m2_day          0                                                              Count of missing cells in column
+41                 Missing values: reference_et0_mm_day          0                                                              Count of missing cells in column
+42                  Missing values: crop_coefficient_kc          0                                                              Count of missing cells in column
+43                       Missing values: crop_et_mm_day          0                                                              Count of missing cells in column
+44                    Missing values: weather_condition          0                                                              Count of missing cells in column
+45                         Missing values: root_depth_m          0                                                              Count of missing cells in column
+46                    Missing values: irrigation_method          0                                                              Count of missing cells in column
+47              Missing values: irrigation_duration_min          0                                                              Count of missing cells in column
+48              Missing values: irrigation_water_liters          0                                                              Count of missing cells in column
+49                    Missing values: irrigated_area_ha          0                                                              Count of missing cells in column
+50                  Missing values: irrigation_depth_mm          0                                                              Count of missing cells in column
+51                         Missing values: water_source          0                                                              Count of missing cells in column
+52             Missing values: soil_moisture_before_pct          0                                                              Count of missing cells in column
+53              Missing values: soil_moisture_after_pct          0                                                              Count of missing cells in column
+54        Missing values: seasonal_water_applied_mm_est          0                                                              Count of missing cells in column
+55    Missing values: net_irrigation_requirement_mm_est          0                                                              Count of missing cells in column
+56  Missing values: recommended_irrigation_depth_mm_sim          0                                                              Count of missing cells in column
+57                 Missing values: water_deficit_mm_sim          0                                                              Count of missing cells in column
+58                 Missing values: water_surplus_mm_sim          0                                                              Count of missing cells in column
+59                Missing values: irrigate_decision_sim          0                                                              Count of missing cells in column
+60      Missing values: soil_moisture_threshold_pct_sim          0                                                              Count of missing cells in column
+61       Missing values: water_saving_potential_pct_sim          0                                                              Count of missing cells in column
+62                 Missing values: crop_yield_kg_ha_sim          0                                                              Count of missing cells in column
+63              Missing values: total_production_kg_sim          0                                                              Count of missing cells in column
+64    Missing values: seasonal_water_consumption_m3_est          0                                                              Count of missing cells in column
+65         Missing values: water_productivity_kg_m3_est          0                                                              Count of missing cells in column
+66           Missing values: crop_duration_days_assumed          0                                                              Count of missing cells in column
+67                          Missing values: data_origin          0                                                              Count of missing cells in column
+68                         Missing values: value_status          0                                                              Count of missing cells in column

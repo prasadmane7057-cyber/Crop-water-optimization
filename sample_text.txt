@@ -1,0 +1,390 @@
+CROP WATEROPTIMIZATION
+Sample Project Definition, Design, Data Plan, Algorithm and Implementation
+Academic working documentInstitution / team / guide / date: To be completed
+Document purpose and status
+This document explains what the Crop Water Optimization project is, why it is needed, what data and tools it may use, how the irrigation decision logic can work, how the proposed method will be compared with traditional irrigation, and what can be delivered in the current project stage.
+This is a sample plan, not evidence that the system has already been built or validated. Replace placeholders with the selected crop, region, real dataset details, agreed algorithm and measured results. Label synthetic or assumed data clearly. Do not report a predicted yield gain as a confirmed result.
+1. Project at a glance
+Item
+Description
+Project title
+Crop Water Optimization
+Type
+Software/data-driven irrigation decision-support prototype, with possible hardware integration.
+Purpose
+Estimate when irrigation is needed and how much water may be required using crop, soil, weather and irrigation information.
+Main comparison
+Traditional irrigation practice versus a proposed data-informed method.
+Primary outputs
+Irrigation-needed status, estimated amount, explanation, data-quality warning and comparison metrics.
+Current-stage focus
+Dataset, parameter analysis, shared algorithm, testing, comparison and a careful assessment of potential water-use/yield effects.
+Hardware relationship
+Software decides what action is appropriate; sensors/controllers may measure conditions and execute the agreed recommendation.
+Recommended initial scope
+One crop, one region/season, one time step and measurable objectives.
+2. Problem statement
+Farm irrigation is often based on fixed schedules, local practice or manual judgment. These approaches may not fully consider soil moisture, crop type, growth stage, temperature, humidity, rainfall, weather forecasts and previous irrigation. As a result, a field may receive more or less water than needed. Excess irrigation can waste water and energy, while insufficient irrigation can cause crop water stress and may reduce yield. This project will develop and evaluate a data-informed irrigation decision method and compare it with a defined traditional-irrigation baseline.
+3. Aim and objectives
+Aim
+To design and evaluate a data-informed irrigation decision-support system that estimates irrigation need and a suitable water amount from crop, soil, weather and irrigation data, then compares water use and potential crop-yield effects with traditional irrigation.
+Objectives
+Choose a target crop, region, season and irrigation scenario.
+Collect or assemble a starter dataset with units, timestamps, sources and data-quality labels.
+Identify and justify crop-, soil-, weather- and irrigation-related parameters.
+Agree on one core irrigation algorithm with the hardware/automation team so both teams use the same logic and parameters.
+Build a transparent scientific baseline for crop-water demand and irrigation deficit.
+Add machine learning only if suitable labelled data are available for a clearly defined task.
+Produce an explainable recommendation: irrigation needed or not, estimated amount and reason.
+Compare the proposed method with a documented traditional baseline under comparable conditions.
+Assess water-use changes and potential yield effects without presenting unvalidated gains as facts.
+Document tests, assumptions, limitations, results and future work.
+4. Scope and boundaries
+Included in the current stage
+Dataset identification, documentation, cleaning and validation.
+Analysis of crop, soil, weather and irrigation parameters.
+A shared and testable irrigation decision algorithm.
+Comparison of traditional practice and proposed recommendations.
+A software prototype/dashboard showing inputs, recommendation, explanation and metrics.
+Tentative water/yield assessment supported by suitable data, literature or crop simulation.
+Optional or later-stage work
+Live sensors, ESP32/controller hardware, pump/valve actuation and flow-meter measurements.
+Satellite imagery and remote-sensing crop/water analysis.
+Deep learning or multi-field water-allocation optimization.
+Large-scale field trials across crops and seasons.
+Not assumed to be completed
+A fully automated farm installation.
+A validated yield-improvement percentage.
+A reliable yield model without trustworthy harvest labels.
+An autonomous controller without safety checks and validation.
+5. Users and team responsibilities
+Role
+Responsibility
+Farmer / field user
+Provides or reviews crop, field, irrigation and sensor information; reviews recommendations.
+Software/data team
+Prepares data, develops decision logic/models/dashboard and evaluates outcomes.
+Hardware/automation team
+Integrates sensors/controllers, measures delivered water where possible and executes approved actions.
+Shared project team
+Agrees on inputs, units, thresholds, algorithm version, output format and safety rules.
+Guide/evaluator
+Reviews scope, scientific basis, evidence, assumptions and validation plan.
+Coordination rule: hardware should not invent a separate irrigation decision rule. Both teams should use the same approved core algorithm. Software focuses on data analysis and recommendations; hardware focuses on measurement and execution.
+6. Input parameters and data dictionary
+Parameter
+Unit / format
+Why it matters
+Possible source
+Timestamp
+Date/time with timezone
+Aligns sensor, weather and irrigation observations.
+Sensor log/dataset
+Crop type
+Category
+Crops have different water requirements.
+Farm record/dataset
+Growth stage
+Category or days after planting
+Water demand changes during crop development.
+Farm record/agronomy guide
+Soil moisture
+% volumetric water content or sensor-specific unit
+Indicates current root-zone water condition; sensor and calibration must be known.
+Sensor/research dataset
+Soil type/root-zone depth
+Category / cm
+Affects water storage and root access.
+Soil test/field record
+Temperature
+°C
+Helps characterize evaporative demand.
+Weather service/station
+Relative humidity
+%
+Influences atmospheric water demand.
+Weather service/station
+Rainfall / forecast
+mm over defined period
+Effective rain may reduce irrigation need.
+Weather service/rain gauge
+ET0
+mm/day
+Reference evapotranspiration used in crop-water calculations.
+Weather source/calculation
+Crop coefficient Kc
+Unitless
+Adjusts ET0 for crop and growth stage.
+Agronomic reference
+Previous irrigation
+mm or litres with plot area
+Tracks recent water application.
+Farm log/flow meter
+Traditional water supply
+mm or litres per plot with area
+Defines comparison baseline.
+Farm record
+Recommended/delivered water
+mm or litres per plot with area
+Separates algorithm recommendation from actual application.
+Algorithm/flow meter
+Crop yield
+kg/ha or tonnes/ha; harvest date
+Needed to evaluate yield effects.
+Harvest record/credible dataset
+Source/quality flag
+Text/category
+Distinguishes measured, forecast, estimated, missing and synthetic values.
+Data pipeline
+Use consistent time periods and units. Do not compare litres from different plot sizes without conversion to a common unit such as millimetres over the plot. Keep measured, forecast, calculated, assumed and synthetic data distinguishable.
+7. Dataset strategy
+7.1 Start before the partner dataset arrives
+Choose one crop and a target region/season with the guide and team.
+Create a data dictionary and CSV template using the parameters above.
+Find credible public datasets and weather/agronomic sources relevant to the selected crop and location.
+Use a small synthetic dataset only to test code and dashboard behaviour if real data are not yet available.
+Record each source, access date, units, geographic coverage, time step, missing fields and data type.
+When the partner dataset arrives, map its columns to the data dictionary and document missing fields or unit differences.
+7.2 Suggested starter CSV columns
+timestamp, field_id, crop_type, growth_stage, soil_type, soil_moisture, temperature_c, relative_humidity_pct, rainfall_mm, forecast_rainfall_mm, et0_mm_day, kc, previous_irrigation_mm, traditional_irrigation_mm, recommended_irrigation_mm, delivered_irrigation_mm, yield_kg_ha, data_source, data_quality_flag
+7.3 Data-quality rules
+Check duplicate timestamps, impossible values, missing data, unit consistency and sensor calibration.
+Do not use future observations as inputs for past decisions; prevent data leakage.
+Use chronological or field-wise validation when appropriate.
+Keep a separate test period/field where possible.
+Synthetic data can test software but cannot prove real-world water savings or yield improvement.
+Do not train a yield model unless reliable yield labels and enough relevant observations exist.
+8. Proposed system architecture
+Data input: crop/growth-stage records, soil data, weather/rainfall, irrigation history and optional sensors.
+Data validation: check units, timestamps, missing values, plausible ranges, source and quality flags.
+Water-demand layer: estimate crop demand using an agronomic method when inputs support it.
+Decision layer: estimate irrigation deficit, apply constraints and produce the recommendation.
+Optional ML layer: estimate a defined target only when training labels are suitable.
+Explanation layer: show the main factors and calculations behind the recommendation.
+Presentation layer: dashboard for inputs, status, amount, reason, data warnings and comparison metrics.
+Optional hardware layer: sensors send readings; a controller executes approved recommendations; a flow meter records delivered water.
+9. Core irrigation algorithm
+Start with transparent agronomic logic and add complexity only when justified. The final formula, thresholds and limits must be reviewed with the guide and agreed with the hardware team.
+9.1 Scientific starting point
+ETc = ET0 × Kc
+ETc is estimated crop evapotranspiration (mm/day), ET0 is reference evapotranspiration (mm/day), and Kc is a crop- and growth-stage coefficient. Use values appropriate to the selected crop, stage, climate and source. This equation estimates crop water use; it does not alone determine final irrigation amount.
+Conceptual water balance: irrigation deficit ≈ crop water demand − effective rainfall − usable soil-water contribution. Refine this for the chosen time step, root zone, soil-water limits and irrigation efficiency. Avoid subtracting the same water contribution twice. If reliable inputs are missing, state which terms are omitted rather than inventing precision.
+9.2 Decision steps
+Read crop, growth stage, timestamp, soil moisture, weather, rainfall and recent irrigation.
+Validate values and units. If critical inputs are missing or stale, show a warning and do not issue an unqualified automatic command.
+Estimate crop water demand using ET0 × Kc where reliable data are available.
+Estimate effective rainfall and available soil water using a documented method.
+Calculate the estimated deficit and check agronomic and field constraints.
+Decide whether irrigation is needed using a crop/soil trigger agreed by the team and supported by evidence.
+Estimate the amount and limit it by soil, field, water-availability and equipment constraints.
+If ML is used, treat its prediction as supporting evidence, not as an unchecked actuator command.
+Return status, amount, reason, timestamp and data-quality flag.
+For hardware trials, use safety interlocks and manual override unless autonomous operation has been specifically validated.
+9.3 Illustrative pseudocode
+INPUT crop, growth_stage, soil_data, weather_data, rainfall, recent_irrigationVALIDATE inputs and unitsIF critical input is missing or stale:    RETURN review_required, no_automatic_actuation, data_warningETc = ET0 * Kc  # only when ET0 and Kc are reliableestimate effective rainfall and usable soil-water contributiondeficit = estimated crop-water need - effective rainfall - usable soil-water contributiondeficit = apply documented soil/root-zone/field constraintsIF deficit exceeds agreed trigger:    recommendation = calculate permitted irrigation amount    recommendation = limit by water and equipment constraints    status = "Irrigation recommended"ELSE:    recommendation = 0    status = "Irrigation not currently recommended"RETURN status, amount, explanation, timestamp, data_quality_flag
+10. Machine learning: when and how
+Machine learning is an optional enhancement, not a substitute for agronomic reasoning. First define the target and where its labels come from.
+Possible task
+Required target label
+Candidate approach
+Evaluation
+Irrigation-need classification
+Reliable historical/expert/field label at decision time
+Compare a simple baseline with Logistic Regression, Decision Tree or Random Forest
+Precision, recall, F1, confusion matrix; examine missed irrigation and unnecessary irrigation
+Water-amount regression
+Reliable measured or agronomically calculated amount
+Regression model after target validation
+MAE, RMSE, error by crop stage/conditions
+Yield prediction
+Reliable harvest yield matched to field, season and management
+Only if enough representative data exist
+MAE/RMSE and out-of-time/field validation; report uncertainty
+Start with a transparent rule/scientific baseline and compare a simple ML model.
+Do not train on labels generated by the same rule and then claim the model independently proves that rule.
+Use chronological or field-wise validation and a held-out test set where suitable.
+Random Forest is a candidate for tabular data, not automatically the best model.
+SHAP can explain a trained model's feature contributions but cannot prove agronomic correctness.
+11. Traditional vs proposed irrigation comparison
+Define the traditional baseline precisely (for example, documented farmer practice or fixed schedule). Compare the same crop, field area, period and weather conditions wherever possible.
+Item
+Traditional baseline
+Proposed method
+Decision basis
+Documented local/fixed schedule or practice
+Shared algorithm using available soil, crop, weather and irrigation data
+Water amount
+Measured/recorded amount per area and time
+Recommended amount; delivered amount measured separately if hardware is used
+Timing
+Usual schedule or recorded decision time
+Algorithm-recommended timing
+Water use
+Total applied water in common units
+Total recommended and/or delivered water in the same units
+Yield
+Measured harvest yield if available
+Measured yield under comparable conditions; otherwise labelled simulation/scenario estimate
+Evidence
+Farm logs, flow meter or credible records
+Algorithm logs, sensor/flow-meter data, evaluation and stated assumptions
+12. Metrics and calculations
+Water saving (%) = (baseline water used − proposed water used) ÷ baseline water used × 100. Only compare equivalent periods/areas; baseline must be greater than zero.
+Yield change (%) = (proposed yield − baseline yield) ÷ baseline yield × 100. Requires comparable, reliable yield measurements.
+Water productivity = harvested yield ÷ water used; state the exact definition and units.
+Regression: MAE and RMSE for numeric targets such as irrigation amount or yield.
+Classification: precision, recall, F1 and confusion matrix for irrigation-need classification.
+Operational: recommendation latency, missing-data rate, sensor failure rate and difference between recommended and delivered water.
+13. Yield improvement: responsible prediction
+Better-timed irrigation may reduce water stress and help protect yield, but the project must not promise a fixed yield increase without evidence. Water saving and yield improvement are separate outcomes; saving water while maintaining yield can still be valuable.
+Best evidence: comparable field trials with baseline and proposed irrigation, replicated where possible.
+If field trials are unavailable, a crop model such as FAO AquaCrop may be used if crop, soil, climate and management inputs are appropriate.
+If using literature, cite studies relevant to the crop, region and conditions; label the estimate as a hypothesis or range.
+Synthetic data can demonstrate software behaviour only, not real-world savings or yield gains.
+Report assumptions, uncertainty, sample size and limitations with any tentative estimate.
+14. Suggested tools and their roles
+Tool/resource
+Potential role
+Caution / decision
+Python, pandas, NumPy
+Data cleaning, analysis and algorithm implementation.
+Keep scripts repeatable and document versions.
+scikit-learn
+Optional tabular ML model training/evaluation.
+Use only with suitable labels and representative data.
+Open-Meteo or another documented weather API
+Weather variables and ET0 where supported.
+Check endpoint, coverage, units, timezone, terms and missing values.
+NASA POWER
+Historical/climatological meteorological variables.
+Not a substitute for local field sensors or live local forecasts.
+FAO CROPWAT
+Reference for crop-water requirements and irrigation scheduling.
+Inputs and crop/soil assumptions must fit the scenario.
+FAO AquaCrop
+Explore crop response/yield under water scenarios.
+Simulation is not a field trial; suitable inputs are required.
+SHAP
+Explain predictions from a trained ML model.
+Explanation does not establish causation or agronomic correctness.
+Google OR-Tools
+Optional optimization for allocating limited water across fields/time slots.
+Skip if there is no real allocation constraint.
+Google Earth Engine / FAO WaPOR
+Optional remote-sensing water-use or crop-condition context.
+Check coverage and spatial resolution for the target location.
+Vue dashboard / FastAPI
+Optional web interface and API if suitable for team stack.
+Keep the core algorithm separate from the UI.
+Sensors / flow meter / ESP32
+Optional field measurement and irrigation execution.
+Calibrate and provide fail-safe/manual override.
+15. Testing plan
+Test case
+Expected behaviour
+Moisture adequate and no deficit indicated
+No irrigation recommendation, with explanation.
+Deficit exceeds agreed trigger and data are valid
+Recommend irrigation with calculated amount and reason.
+Rain is forecast
+Account for effective rainfall through documented logic; do not blindly irrigate before likely rain.
+Sensor value missing or stale
+Show warning and block unsafe automatic actuation.
+Extreme/out-of-range reading
+Flag the value rather than silently accepting it.
+Different crop or growth stage
+Use appropriate documented parameters.
+Controller delivers less than requested
+Log requested versus delivered water and report discrepancy.
+No yield labels
+Do not train a yield model or claim validated yield improvement.
+Synthetic data used
+Mark results as software tests, not agronomic validation.
+16. Step-by-step implementation plan
+Phase
+Work
+Deliverable/evidence
+1. Define
+Choose crop, region, season, area, time step, problem and success metrics.
+Scope and assumptions.
+2. Plan data
+Prepare data dictionary, locate sources, create starter CSV and request partner data.
+Source register and starter dataset.
+3. Validate
+Clean data, standardize units, check timestamps, missingness and quality.
+Data-quality report.
+4. Agree algorithm
+Review inputs, equations, thresholds, outputs, constraints and safety with guide/hardware team.
+Versioned shared algorithm/flowchart.
+5. Build baseline
+Implement scientific estimate and decision rules; add test cases.
+Runnable script and tests.
+6. Optional ML
+Define target/labels, train a baseline model and validate without leakage.
+Evaluation report or documented reason to defer ML.
+7. Compare
+Run traditional and proposed methods on comparable data/scenarios.
+Water-use comparison and limitations.
+8. Interface/integration
+Build dashboard/API; optionally connect sensors/controller and measure delivered water.
+Demonstrable prototype.
+9. Evaluate/report
+Summarize evidence, errors, assumptions, tentative outcomes and next steps.
+Report, diary and presentation.
+17. Expected deliverables
+Project definition and scope.
+Documented dataset/starter CSV with source and quality labels.
+Data dictionary and parameter justification.
+Shared irrigation algorithm and flowchart.
+Prototype showing status, amount and explanation.
+Defined traditional baseline and fair comparison method.
+Test evidence and model metrics if ML is justified.
+Water-use comparison and careful assessment of possible yield effects.
+Limitations, assumptions, responsibilities and future-work list.
+Review-ready report, project diary and presentation.
+18. Risks and mitigations
+Risk
+Mitigation
+Partner dataset arrives late
+Start with public data and clearly labelled synthetic software-test data; replace/validate later.
+Inconsistent units or sensors
+Document units and calibration; convert to common units.
+No crop-yield labels
+Do not train yield prediction; consider literature or crop simulation only if suitable.
+Forecast uncertainty
+Show source and timestamp; refresh inputs and do not treat forecasts as facts.
+ML leakage/overfitting
+Use chronological/field-wise validation and a held-out test set.
+Teams use different thresholds
+Jointly approve and version the same core algorithm/configuration.
+Unsafe/failed actuation
+Use manual override, safe limits, sensor checks and fail-safe behaviour.
+Unsupported improvement claim
+Separate measured results from simulated or tentative estimates.
+19. Why this project is useful
+This project is not simply about switching a pump on and off. Its software contribution is to combine crop-water reasoning, data quality, weather and soil information, decision rules, optional ML, explanation and measurable comparison. The hardware contribution, if included, is to measure field conditions and reliably execute the shared recommendation. Evaluation should show whether the method uses water more appropriately under tested conditions and what evidence exists about yield.
+20. Short explanation for faculty / viva
+“Our project is Crop Water Optimization. We aim to estimate when a crop needs irrigation and how much water may be required using crop type, growth stage, soil moisture, weather, rainfall and previous irrigation. We will prepare and validate a dataset, then implement a transparent irrigation decision algorithm based on crop-water demand and water balance. If suitable labelled data are available, we may add machine learning as a supporting component. We will compare recommendations with a clearly defined traditional irrigation baseline using common water-use units. Potential yield effects will be assessed using measured data, credible literature or a suitable crop simulation, and tentative predictions will be separated from verified results. The software and hardware teams will use the same agreed decision logic: software estimates the action, while hardware measures and executes it if integration is in scope.”
+21. Decisions the team must finalize
+Which crop and growth stages are in the first version?
+Which region, season and field area will the study represent?
+What time step will be used: hourly, daily or another interval?
+What exactly defines the traditional-irrigation baseline?
+Which dataset/source supplies each input and target label?
+What soil-moisture sensor or data definition is used?
+Which equation, thresholds and safety limits will the guide and shared team approve?
+Is this semester's prototype software-only, or is hardware integration also required?
+What reliable water-use and yield evidence is available, and which claims can it support?
+22. Suggested references to verify
+FAO Irrigation and Drainage Paper 56 — Crop Evapotranspiration (ET0 and crop coefficients).
+FAO CROPWAT documentation — crop-water requirements and irrigation scheduling.
+FAO AquaCrop documentation — crop growth and yield response to water.
+Open-Meteo API documentation — available weather variables, endpoints, units and terms.
+NASA POWER documentation — meteorological and climatological data services.
+scikit-learn documentation — model training, validation and evaluation.
+SHAP documentation — model explanation methods.
+Google OR-Tools documentation — optimization if a real water-allocation problem exists.
+Google Earth Engine and FAO WaPOR documentation — optional remote-sensing data and coverage.
+Verify and cite the exact documentation/version used in the final academic report. This sample does not claim that any particular dataset, API endpoint, model or field trial has already been accessed or validated.
+Final summary
+Crop Water Optimization is a data-driven irrigation decision-support project. It uses crop, soil, weather and irrigation information to estimate irrigation need and amount, explain its recommendation, and compare the proposed method with traditional irrigation. The first priorities are a reliable dataset and a jointly agreed, testable algorithm. ML, optimization, remote sensing and hardware integration should be added only when the data, scope and evidence support them.

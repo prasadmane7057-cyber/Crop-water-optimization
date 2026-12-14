@@ -1,0 +1,58 @@
+record_id | none | Unique synthetic record identifier | Formula: nan
+field_id | none | Simulated field identifier; not a real farm | Formula: nan
+observation_date | YYYY-MM-DD | Simulated date for the observation | Formula: nan
+sowing_date | YYYY-MM-DD | Simulated sowing date | Formula: nan
+days_after_sowing | days | Days elapsed since sowing | Formula: nan
+location | none | Named city used as a broad geographic context, not a measured farm location | Formula: nan
+district | none | District-like label set to city for demonstration | Formula: nan
+state | none | Indian state associated with selected city | Formula: nan
+country | none | Country | Formula: nan
+latitude | decimal degrees | Approximate city latitude; not a farm coordinate | Formula: nan
+longitude | decimal degrees | Approximate city longitude; not a farm coordinate | Formula: nan
+season | none | Simulated crop season category | Formula: nan
+crop_type | none | Crop category | Formula: nan
+crop_variety | none | Variety name; unspecified in this demonstration dataset | Formula: nan
+growth_stage | none | Stage derived from days after sowing and assumed crop duration | Formula: nan
+soil_type | none | Simulated soil category | Formula: nan
+soil_texture | none | Soil texture category; set equal to simulated soil type | Formula: nan
+soil_moisture_pct | % (synthetic) | Simulated soil moisture content; measurement basis not calibrated to a sensor | Formula: nan
+soil_temperature_c | °C | Simulated soil temperature | Formula: nan
+soil_ph | pH | Simulated soil pH | Formula: nan
+soil_ec_dS_m | dS/m | Simulated electrical conductivity | Formula: nan
+field_capacity_pct | % (assumed) | Assumed field capacity by soil category | Formula: nan
+permanent_wilting_point_pct | % (assumed) | Assumed permanent wilting point by soil category | Formula: nan
+available_water_pct | percentage points | Field capacity minus wilting point in this simplified schema | Formula: field_capacity_pct − permanent_wilting_point_pct
+soil_organic_matter_pct | % (synthetic) | Simulated soil organic matter | Formula: nan
+air_temperature_c | °C | Simulated daily air temperature | Formula: nan
+relative_humidity_pct | % | Simulated relative humidity | Formula: nan
+rainfall_mm_day | mm/day | Simulated daily rainfall | Formula: nan
+wind_speed_m_s | m/s | Simulated wind speed | Formula: nan
+solar_radiation_MJ_m2_day | MJ/m²/day | Simulated daily solar radiation | Formula: nan
+reference_et0_mm_day | mm/day | Approximate synthetic ET0-like value for demonstration; not official meteorological ET0 | Formula: nan
+crop_coefficient_kc | dimensionless | Simulated stage-adjusted crop coefficient | Formula: nan
+crop_et_mm_day | mm/day | ET0 multiplied by simulated crop coefficient | Formula: reference_et0_mm_day × crop_coefficient_kc
+weather_condition | none | Weather category derived from synthetic rainfall/solar radiation | Formula: nan
+root_depth_m | m | Simulated root depth | Formula: nan
+irrigation_method | none | Simulated irrigation method | Formula: nan
+irrigation_duration_min | minutes | Illustrative irrigation duration | Formula: nan
+irrigation_water_liters | litres | Illustrative water volume for simulated area/event | Formula: nan
+irrigated_area_ha | hectares | Simulated irrigated area | Formula: nan
+irrigation_depth_mm | mm/event | Simulated water applied as depth for event | Formula: irrigation_water_liters / (irrigated_area_ha × 10000)
+water_source | none | Simulated water source category | Formula: nan
+soil_moisture_before_pct | % (synthetic) | Moisture before simulated irrigation event | Formula: nan
+soil_moisture_after_pct | % (synthetic) | Moisture after simulated event | Formula: nan
+seasonal_water_applied_mm_est | mm/season | Illustrative assumed seasonal water application | Formula: nan
+net_irrigation_requirement_mm_est | mm | Simplified illustrative estimate; not a validated agronomic recommendation | Formula: nan
+recommended_irrigation_depth_mm_sim | mm/event-equivalent | Simulated recommendation from simplified ET/rainfall/efficiency assumptions | Formula: nan
+water_deficit_mm_sim | mm | Positive difference between recommendation and simulated actual depth | Formula: max(0, recommended_irrigation_depth_mm_sim − irrigation_depth_mm)
+water_surplus_mm_sim | mm | Positive difference between simulated actual depth and recommendation | Formula: max(0, irrigation_depth_mm − recommended_irrigation_depth_mm_sim)
+irrigate_decision_sim | none | Rule-based demonstration label using moisture threshold and rainfall | Formula: nan
+soil_moisture_threshold_pct_sim | % | Illustrative threshold derived from assumed wilting point and available water | Formula: nan
+water_saving_potential_pct_sim | % | Difference between simulated actual and recommended depths relative to actual depth | Formula: nan
+crop_yield_kg_ha_sim | kg/ha | Simulated crop yield; not observed yield | Formula: nan
+total_production_kg_sim | kg | Simulated yield multiplied by simulated area | Formula: crop_yield_kg_ha_sim × irrigated_area_ha
+seasonal_water_consumption_m3_est | m³/season | Illustrative seasonal water volume based on assumed seasonal depth and area | Formula: nan
+water_productivity_kg_m3_est | kg/m³ | Simulated yield divided by seasonal water depth converted to m³/ha | Formula: crop_yield_kg_ha_sim / (seasonal_water_applied_mm_est × 10)
+crop_duration_days_assumed | days | Assumed crop duration used for stage assignment | Formula: nan
+data_origin | none | Origin classification | Formula: nan
+value_status | none | Statement that values are simulated/calculated | Formula: nan

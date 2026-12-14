@@ -1,0 +1,528 @@
+{
+  "timestamp": "2026-10-14T22:55:25.609472",
+  "dataset_rows": 10000,
+  "training_rows": 8000,
+  "testing_rows": 2000,
+  "categorical_features": [
+    "crop_type",
+    "growth_stage",
+    "soil_type",
+    "irrigation_method",
+    "season",
+    "weather_condition"
+  ],
+  "numerical_features": [
+    "days_after_sowing",
+    "soil_moisture_pct",
+    "soil_temperature_c",
+    "soil_ph",
+    "soil_ec_dS_m",
+    "field_capacity_pct",
+    "permanent_wilting_point_pct",
+    "available_water_pct",
+    "soil_organic_matter_pct",
+    "air_temperature_c",
+    "relative_humidity_pct",
+    "rainfall_mm_day",
+    "wind_speed_m_s",
+    "solar_radiation_MJ_m2_day",
+    "reference_et0_mm_day",
+    "crop_coefficient_kc",
+    "crop_et_mm_day",
+    "root_depth_m",
+    "irrigated_area_ha"
+  ],
+  "all_feature_columns": [
+    "crop_type",
+    "growth_stage",
+    "soil_type",
+    "irrigation_method",
+    "season",
+    "weather_condition",
+    "days_after_sowing",
+    "soil_moisture_pct",
+    "soil_temperature_c",
+    "soil_ph",
+    "soil_ec_dS_m",
+    "field_capacity_pct",
+    "permanent_wilting_point_pct",
+    "available_water_pct",
+    "soil_organic_matter_pct",
+    "air_temperature_c",
+    "relative_humidity_pct",
+    "rainfall_mm_day",
+    "wind_speed_m_s",
+    "solar_radiation_MJ_m2_day",
+    "reference_et0_mm_day",
+    "crop_coefficient_kc",
+    "crop_et_mm_day",
+    "root_depth_m",
+    "irrigated_area_ha"
+  ],
+  "encoded_feature_names": [
+    "days_after_sowing",
+    "soil_moisture_pct",
+    "soil_temperature_c",
+    "soil_ph",
+    "soil_ec_dS_m",
+    "field_capacity_pct",
+    "permanent_wilting_point_pct",
+    "available_water_pct",
+    "soil_organic_matter_pct",
+    "air_temperature_c",
+    "relative_humidity_pct",
+    "rainfall_mm_day",
+    "wind_speed_m_s",
+    "solar_radiation_MJ_m2_day",
+    "reference_et0_mm_day",
+    "crop_coefficient_kc",
+    "crop_et_mm_day",
+    "root_depth_m",
+    "irrigated_area_ha",
+    "crop_type_Chickpea",
+    "crop_type_Cotton",
+    "crop_type_Maize",
+    "crop_type_Onion",
+    "crop_type_Rice",
+    "crop_type_Soybean",
+    "crop_type_Sugarcane",
+    "crop_type_Tomato",
+    "crop_type_Wheat",
+    "growth_stage_Development",
+    "growth_stage_Initial",
+    "growth_stage_Late-season",
+    "growth_stage_Mid-season",
+    "soil_type_Black cotton soil",
+    "soil_type_Clay",
+    "soil_type_Clay loam",
+    "soil_type_Loam",
+    "soil_type_Sandy loam",
+    "irrigation_method_Drip",
+    "irrigation_method_Sprinkler",
+    "irrigation_method_Surface/Flood",
+    "season_Kharif",
+    "season_Rabi",
+    "season_Summer",
+    "weather_condition_Clear",
+    "weather_condition_Cloudy",
+    "weather_condition_Partly cloudy",
+    "weather_condition_Rain"
+  ],
+  "best_classifier": "Random Forest",
+  "best_regressor": "HistGradientBoosting",
+  "classification_metrics": {
+    "Rule-Based (FAO-56)": {
+      "accuracy": 86.7,
+      "precision": 1.0,
+      "recall": 0.722,
+      "f1_score": 0.8386,
+      "roc_auc": 0.861,
+      "cv_accuracy_mean": 86.7,
+      "cv_accuracy_std": 0.0
+    },
+    "Logistic Regression": {
+      "accuracy": 99.1,
+      "precision": 0.9896,
+      "recall": 0.9916,
+      "f1_score": 0.9906,
+      "roc_auc": 0.9987,
+      "cv_accuracy_mean": 98.66,
+      "cv_accuracy_std": 0.19,
+      "confusion_matrix": [
+        [
+          1033,
+          10
+        ],
+        [
+          8,
+          949
+        ]
+      ]
+    },
+    "Decision Tree": {
+      "accuracy": 95.25,
+      "precision": 0.9977,
+      "recall": 0.9028,
+      "f1_score": 0.9479,
+      "roc_auc": 0.9913,
+      "cv_accuracy_mean": 94.44,
+      "cv_accuracy_std": 0.64,
+      "confusion_matrix": [
+        [
+          1041,
+          2
+        ],
+        [
+          93,
+          864
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 99.95,
+      "precision": 1.0,
+      "recall": 0.999,
+      "f1_score": 0.9995,
+      "roc_auc": 1.0,
+      "cv_accuracy_mean": 99.12,
+      "cv_accuracy_std": 0.56,
+      "confusion_matrix": [
+        [
+          1043,
+          0
+        ],
+        [
+          1,
+          956
+        ]
+      ]
+    },
+    "HistGradientBoosting": {
+      "accuracy": 99.65,
+      "precision": 0.9969,
+      "recall": 0.9958,
+      "f1_score": 0.9963,
+      "roc_auc": 0.9999,
+      "cv_accuracy_mean": 99.72,
+      "cv_accuracy_std": 0.12,
+      "confusion_matrix": [
+        [
+          1040,
+          3
+        ],
+        [
+          4,
+          953
+        ]
+      ]
+    },
+    "Neural Network (MLP)": {
+      "accuracy": 98.15,
+      "precision": 0.9812,
+      "recall": 0.9801,
+      "f1_score": 0.9807,
+      "roc_auc": 0.9989,
+      "cv_accuracy_mean": 98.05,
+      "cv_accuracy_std": 0.37,
+      "confusion_matrix": [
+        [
+          1025,
+          18
+        ],
+        [
+          19,
+          938
+        ]
+      ]
+    }
+  },
+  "regression_metrics": {
+    "Rule-Based (FAO-56)": {
+      "mae": 0.5123,
+      "rmse": 0.7208,
+      "r2_score": -0.9769,
+      "mape": 59.78,
+      "cv_r2_mean": -0.9769,
+      "cv_r2_std": 0.0
+    },
+    "Ridge Regression": {
+      "mae": 0.1062,
+      "rmse": 0.1578,
+      "r2_score": 0.9052,
+      "mape": 181600.83,
+      "cv_r2_mean": 0.8487,
+      "cv_r2_std": 0.0083
+    },
+    "Decision Tree": {
+      "mae": 0.0742,
+      "rmse": 0.0983,
+      "r2_score": 0.9633,
+      "mape": 6070.9,
+      "cv_r2_mean": 0.9607,
+      "cv_r2_std": 0.0036
+    },
+    "Random Forest": {
+      "mae": 0.0124,
+      "rmse": 0.0196,
+      "r2_score": 0.9985,
+      "mape": 2067.27,
+      "cv_r2_mean": 0.9969,
+      "cv_r2_std": 0.0016
+    },
+    "HistGradientBoosting": {
+      "mae": 0.012,
+      "rmse": 0.018,
+      "r2_score": 0.9988,
+      "mape": 3828.62,
+      "cv_r2_mean": 0.998,
+      "cv_r2_std": 0.0008
+    }
+  },
+  "yield_metrics": {
+    "model": "HistGradientBoostingRegressor",
+    "mae": 1830.3,
+    "rmse": 3876.29,
+    "r2_score": 0.9662,
+    "mape": 14.79
+  },
+  "top_features_classification": [
+    {
+      "feature": "soil_moisture_pct",
+      "importance": 0.5055
+    },
+    {
+      "feature": "rainfall_mm_day",
+      "importance": 0.0695
+    },
+    {
+      "feature": "available_water_pct",
+      "importance": 0.0514
+    },
+    {
+      "feature": "weather_condition_Rain",
+      "importance": 0.047
+    },
+    {
+      "feature": "permanent_wilting_point_pct",
+      "importance": 0.0415
+    },
+    {
+      "feature": "field_capacity_pct",
+      "importance": 0.0347
+    },
+    {
+      "feature": "air_temperature_c",
+      "importance": 0.0202
+    },
+    {
+      "feature": "soil_type_Black cotton soil",
+      "importance": 0.0189
+    },
+    {
+      "feature": "soil_type_Loam",
+      "importance": 0.0156
+    },
+    {
+      "feature": "soil_temperature_c",
+      "importance": 0.0152
+    },
+    {
+      "feature": "soil_ph",
+      "importance": 0.015
+    },
+    {
+      "feature": "soil_type_Sandy loam",
+      "importance": 0.0121
+    },
+    {
+      "feature": "relative_humidity_pct",
+      "importance": 0.0114
+    },
+    {
+      "feature": "soil_type_Clay loam",
+      "importance": 0.0111
+    },
+    {
+      "feature": "solar_radiation_MJ_m2_day",
+      "importance": 0.0108
+    }
+  ],
+  "top_features_regression": [
+    {
+      "feature": "rainfall_mm_day",
+      "importance": 0.5984
+    },
+    {
+      "feature": "crop_et_mm_day",
+      "importance": 0.2489
+    },
+    {
+      "feature": "irrigation_method_Surface/Flood",
+      "importance": 0.131
+    },
+    {
+      "feature": "irrigation_method_Drip",
+      "importance": 0.0069
+    },
+    {
+      "feature": "crop_coefficient_kc",
+      "importance": 0.0067
+    },
+    {
+      "feature": "irrigation_method_Sprinkler",
+      "importance": 0.006
+    },
+    {
+      "feature": "solar_radiation_MJ_m2_day",
+      "importance": 0.0002
+    },
+    {
+      "feature": "reference_et0_mm_day",
+      "importance": 0.0002
+    },
+    {
+      "feature": "relative_humidity_pct",
+      "importance": 0.0001
+    },
+    {
+      "feature": "wind_speed_m_s",
+      "importance": 0.0001
+    },
+    {
+      "feature": "air_temperature_c",
+      "importance": 0.0001
+    },
+    {
+      "feature": "days_after_sowing",
+      "importance": 0.0001
+    },
+    {
+      "feature": "soil_temperature_c",
+      "importance": 0.0001
+    },
+    {
+      "feature": "soil_ec_dS_m",
+      "importance": 0.0001
+    },
+    {
+      "feature": "irrigated_area_ha",
+      "importance": 0.0001
+    }
+  ],
+  "shap_summary": [
+    {
+      "feature": "soil_moisture_pct",
+      "mean_abs_shap": 0.1665
+    },
+    {
+      "feature": "available_water_pct",
+      "mean_abs_shap": 0.0489
+    },
+    {
+      "feature": "permanent_wilting_point_pct",
+      "mean_abs_shap": 0.0385
+    },
+    {
+      "feature": "rainfall_mm_day",
+      "mean_abs_shap": 0.0356
+    },
+    {
+      "feature": "field_capacity_pct",
+      "mean_abs_shap": 0.0339
+    },
+    {
+      "feature": "weather_condition_Rain",
+      "mean_abs_shap": 0.0276
+    },
+    {
+      "feature": "soil_type_Black cotton soil",
+      "mean_abs_shap": 0.0221
+    },
+    {
+      "feature": "soil_type_Sandy loam",
+      "mean_abs_shap": 0.0175
+    },
+    {
+      "feature": "air_temperature_c",
+      "mean_abs_shap": 0.0153
+    },
+    {
+      "feature": "soil_type_Loam",
+      "mean_abs_shap": 0.0135
+    }
+  ],
+  "impact_summary": {
+    "traditional_mean_depth_mm": 4.44,
+    "recommended_mean_depth_mm": 0.85,
+    "water_saved_mm": 3.59,
+    "water_saved_pct": 80.8,
+    "average_plot_area_ha": 1.02,
+    "traditional_liters_per_event": 45360.0,
+    "recommended_liters_per_event": 8717.0,
+    "liters_saved_per_event": 36643.0,
+    "estimated_pumping_kwh_saved_per_ha_event": 16.14,
+    "crop_breakdown": {
+      "Wheat": {
+        "records": 1110,
+        "traditional_depth_mm": 3.71,
+        "recommended_depth_mm": 0.83,
+        "depth_saved_mm": 2.88,
+        "water_saving_pct": 77.6,
+        "mean_yield_kg_ha": 3163.1,
+        "water_productivity_kg_m3": 0.735
+      },
+      "Onion": {
+        "records": 1148,
+        "traditional_depth_mm": 3.61,
+        "recommended_depth_mm": 0.78,
+        "depth_saved_mm": 2.84,
+        "water_saving_pct": 78.5,
+        "mean_yield_kg_ha": 23155.9,
+        "water_productivity_kg_m3": 5.982
+      },
+      "Tomato": {
+        "records": 1158,
+        "traditional_depth_mm": 4.47,
+        "recommended_depth_mm": 0.83,
+        "depth_saved_mm": 3.64,
+        "water_saving_pct": 81.4,
+        "mean_yield_kg_ha": 29627.2,
+        "water_productivity_kg_m3": 6.753
+      },
+      "Maize": {
+        "records": 1173,
+        "traditional_depth_mm": 4.68,
+        "recommended_depth_mm": 0.89,
+        "depth_saved_mm": 3.79,
+        "water_saving_pct": 81.0,
+        "mean_yield_kg_ha": 4620.9,
+        "water_productivity_kg_m3": 0.955
+      },
+      "Cotton": {
+        "records": 1057,
+        "traditional_depth_mm": 4.32,
+        "recommended_depth_mm": 0.92,
+        "depth_saved_mm": 3.4,
+        "water_saving_pct": 78.8,
+        "mean_yield_kg_ha": 1665.4,
+        "water_productivity_kg_m3": 0.247
+      },
+      "Sugarcane": {
+        "records": 1051,
+        "traditional_depth_mm": 4.62,
+        "recommended_depth_mm": 0.97,
+        "depth_saved_mm": 3.65,
+        "water_saving_pct": 79.0,
+        "mean_yield_kg_ha": 66195.2,
+        "water_productivity_kg_m3": 4.868
+      },
+      "Soybean": {
+        "records": 1135,
+        "traditional_depth_mm": 4.27,
+        "recommended_depth_mm": 0.78,
+        "depth_saved_mm": 3.49,
+        "water_saving_pct": 81.8,
+        "mean_yield_kg_ha": 2046.3,
+        "water_productivity_kg_m3": 0.491
+      },
+      "Chickpea": {
+        "records": 1122,
+        "traditional_depth_mm": 2.95,
+        "recommended_depth_mm": 0.75,
+        "depth_saved_mm": 2.2,
+        "water_saving_pct": 74.6,
+        "mean_yield_kg_ha": 1479.4,
+        "water_productivity_kg_m3": 0.513
+      },
+      "Rice": {
+        "records": 1046,
+        "traditional_depth_mm": 7.55,
+        "recommended_depth_mm": 0.96,
+        "depth_saved_mm": 6.59,
+        "water_saving_pct": 87.3,
+        "mean_yield_kg_ha": 3890.0,
+        "water_productivity_kg_m3": 0.447
+      }
+    }
+  }
+}

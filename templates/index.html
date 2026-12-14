@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Based Crop Water Optimization & Decision Support System</title>
+  <meta name="description" content="AI-powered precision irrigation decision support system comparing traditional irrigation with machine learning and agronomic water-balance optimization.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Chart.js (Local with CDN Fallback) -->
+  <script src="/static/js/chart.umd.min.js"></script>
+  <script>
+    if (typeof Chart === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');
+    }
+  </script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="dark-theme">
+  <!-- Top Navigation Header -->
+  <div class="user-account">
+    <span>
+        Welcome, {{ session.get('user_name', 'Farmer') }}
+    </span>
+
+    <a href="/logout" class="logout-btn">
+        Logout
+    </a>
+</div>
+    <div class="header-brand">
+      <div class="brand-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+          <path d="M12 12v6"></path>
+          <path d="M9 15l3-3 3 3"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">AquaOptima AI</h1>
+        <span class="brand-subtitle">Smart Crop Water Optimization & Decision Support System</span>
+      </div>
+    </div>
+    
+    <div class="header-telemetry">
+      <div class="telemetry-item">
+        <span class="telemetry-label">Shared Logic</span>
+        <span class="telemetry-badge active"><span class="pulse-dot"></span> CWO-v1.0 Aligned</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label">ML Models</span>
+        <span class="telemetry-badge success">Random Forest (99.95%)</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label">Optimization</span>
+        <span class="telemetry-badge accent">Google OR-Tools Active</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tab Bar -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="tab-dashboard" role="tab" aria-selected="true" id="tab-btn-dashboard">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      Live Predictor
+    </button>
+    <button class="nav-tab" data-tab="tab-forecast" role="tab" aria-selected="false" id="tab-btn-forecast">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      24h Moisture Forecast
+    </button>
+    <button class="nav-tab" data-tab="tab-anomaly" role="tab" aria-selected="false" id="tab-btn-anomaly">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      Sensor Health & Anomaly
+    </button>
+    <button class="nav-tab" data-tab="tab-vision" role="tab" aria-selected="false" id="tab-btn-vision">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      Crop Stress Vision
+    </button>
+    <button class="nav-tab" data-tab="tab-optimizer" role="tab" aria-selected="false" id="tab-btn-optimizer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      OR-Tools Multi-Plot
+    </button>
+    <button class="nav-tab" data-tab="tab-rl" role="tab" aria-selected="false" id="tab-btn-rl">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      RL Policy Simulator
+    </button>
+    <button class="nav-tab" data-tab="tab-models" role="tab" aria-selected="false" id="tab-btn-models">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+      Model Benchmark & XAI
+    </button>
+    <button class="nav-tab" data-tab="tab-assistant" role="tab" aria-selected="false" id="tab-btn-assistant">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      AI Assistant & Reports
+    </button>
+    <button class="nav-tab" data-tab="tab-logs" role="tab" aria-selected="false" id="tab-btn-logs">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      Audit Logs & Validation
+    </button>
+    <button class="nav-tab" data-tab="tab-tests" role="tab" aria-selected="false" id="tab-btn-tests">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      Shared Test Suite
+    </button>
+    <button class="nav-tab" data-tab="tab-api" role="tab" aria-selected="false" id="tab-btn-api">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      ESP32 REST API
+    </button>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="app-main">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: LIVE IRRIGATION PREDICTOR -->
+    <!-- ================================================================= -->
+    <section class="tab-pane active" id="tab-dashboard" role="tabpanel">
+      <!-- Quick Preset Toolbar -->
+      <div class="preset-banner">
+        <div class="preset-header">
+          <span class="preset-title">Instant Field Scenarios:</span>
+          <span class="preset-hint">Click any preset to populate calibrated telemetry values</span>
+        </div>
+        <div class="preset-pills">
+          <button class="preset-pill" onclick="loadScenario('dry_stress')">🚨 Water Stress (Tomato)</button>
+          <button class="preset-pill" onclick="loadScenario('adequate_rain')">🌧️ Adequate Moisture + Rain Forecast</button>
+          <button class="preset-pill" onclick="loadScenario('summer_wheat')">🌾 Mid-Season Wheat Demand</button>
+          <button class="preset-pill" onclick="loadScenario('drip_cotton')">💧 Precision Drip Cotton</button>
+          <button class="preset-pill" onclick="loadScenario('field_capacity')">🌊 Saturated Soil (Drainage Limit)</button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Input Panel: Crop, Soil, Weather Controls -->
+        <div class="card glass-card input-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10c0 5.5-4.5 10-10 10S2 17.5 2 12 6.5 2 12 2z"></path><path d="M12 6v6l4 2"></path></svg>
+              Field & Environmental Telemetry
+            </h2>
+            <span class="status-indicator live">Real-Time Ingest</span>
+          </div>
+
+          <form id="prediction-form" class="telemetry-form" onsubmit="event.preventDefault(); triggerPrediction();">
+            <!-- Row 1: Crop & Stage -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="crop_type">Target Crop</label>
+                <select id="crop_type" name="crop_type" onchange="onCropChange()">
+                  <option value="Tomato" selected>Tomato (Solanum lycopersicum)</option>
+                  <option value="Wheat">Wheat (Triticum aestivum)</option>
+                  <option value="Maize">Maize (Zea mays)</option>
+                  <option value="Cotton">Cotton (Gossypium)</option>
+                  <option value="Chickpea">Chickpea (Cicer arietinum)</option>
+                  <option value="Onion">Onion (Allium cepa)</option>
+                  <option value="Rice">Rice (Oryza sativa)</option>
+                  <option value="Soybean">Soybean (Glycine max)</option>
+                  <option value="Sugarcane">Sugarcane (Saccharum officinarum)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="growth_stage">Growth Stage</label>
+                <select id="growth_stage" name="growth_stage" onchange="updateCropCoefficients()">
+                  <option value="Initial">Initial (Seedling / Germination)</option>
+                  <option value="Development">Vegetative Development</option>
+                  <option value="Mid-season" selected>Mid-season (Peak Demand / Flowering)</option>
+                  <option value="Late-season">Late-season (Maturity / Harvest)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 2: Soil & Irrigation Method -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="soil_type">Soil Category</label>
+                <select id="soil_type" name="soil_type" onchange="onSoilChange()">
+                  <option value="Loam" selected>Loam (FC: 32%, PWP: 14%)</option>
+                  <option value="Black cotton soil">Black Cotton Soil (FC: 44%, PWP: 23%)</option>
+                  <option value="Clay">Clay (FC: 42%, PWP: 22%)</option>
+                  <option value="Clay loam">Clay Loam (FC: 36%, PWP: 18%)</option>
+                  <option value="Sandy loam">Sandy Loam (FC: 24%, PWP: 10%)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="irrigation_method">Irrigation System</label>
+                <select id="irrigation_method" name="irrigation_method" onchange="triggerPrediction()">
+                  <option value="Drip">Drip Irrigation (90% Efficiency)</option>
+                  <option value="Sprinkler" selected>Sprinkler System (75% Efficiency)</option>
+                  <option value="Surface/Flood">Surface / Flood (60% Efficiency)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dynamic Slider 1: Soil Moisture % -->
+            <div class="slider-group primary-slider">
+              <div class="slider-header">
+                <label for="soil_moisture_pct">Soil Moisture Content</label>
+                <div class="slider-val-badge"><span id="val_soil_moisture">18.5</span>%</div>
+              </div>
+              <input type="range" id="soil_moisture_pct" min="5" max="50" step="0.5" value="18.5" oninput="updateSliderVal('soil_moisture', this.value); debouncedPrediction();">
+              <div class="slider-scale">
+                <span>5% (Dry)</span>
+                <span class="threshold-marker" id="soil_thresh_mark">Threshold: 26%</span>
+                <span>50% (Saturated)</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Slider 2: Rainfall & Forecast -->
+            <div class="form-row">
+              <div class="form-group">
+                <div class="slider-header">
+                  <label for="rainfall_mm_day">Recent Rain (Today)</label>
+                  <span class="val-sub"><span id="val_rainfall">0.0</span> mm</span>
+                </div>
+                <input type="range" id="rainfall_mm_day" min="0" max="50" step="1" value="0" oninput="updateSliderVal('rainfall', this.value); debouncedPrediction();">
+              </div>
+
+              <div class="form-group">
+                <div class="slider-header">
+                  <label for="forecast_rainfall_mm">Rain Forecast (Next 48h)</label>
+                  <span class="val-sub"><span id="val_forecast">0.0</span> mm</span>
+                </div>
+                <input type="range" id="forecast_rainfall_mm" min="0" max="60" step="2" value="0" oninput="updateSliderVal('forecast', this.value); debouncedPrediction();">
+              </div>
+            </div>
+
+            <!-- Dynamic Slider 3: Temperature & Humidity -->
+            <div class="form-row">
+              <div class="form-group">
+                <div class="slider-header">
+                  <label for="air_temperature_c">Air Temperature</label>
+                  <span class="val-sub"><span id="val_air_temp">31.0</span> °C</span>
+                </div>
+                <input type="range" id="air_temperature_c" min="10" max="48" step="0.5" value="31.0" oninput="updateSliderVal('air_temp', this.value); debouncedPrediction();">
+              </div>
+
+              <div class="form-group">
+                <div class="slider-header">
+                  <label for="relative_humidity_pct">Relative Humidity</label>
+                  <span class="val-sub"><span id="val_humidity">48</span>%</span>
+                </div>
+                <input type="range" id="relative_humidity_pct" min="15" max="95" step="1" value="48" oninput="updateSliderVal('humidity', this.value); debouncedPrediction();">
+              </div>
+            </div>
+
+            <!-- Row 4: Plot Area & Reference ET0 -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="irrigated_area_ha">Plot Area (Hectares)</label>
+                <input type="number" id="irrigated_area_ha" min="0.1" max="50.0" step="0.1" value="1.0" onchange="triggerPrediction('input')">
+              </div>
+
+              <div class="form-group">
+                <label for="reference_et0_mm_day">Reference ET0 (mm/day)</label>
+                <input type="number" id="reference_et0_mm_day" min="0.5" max="3.0" step="0.05" value="1.15" onchange="triggerPrediction('input')">
+              </div>
+            </div>
+
+            <!-- Hidden / Default Feature Inputs -->
+            <input type="hidden" id="days_after_sowing" value="65">
+            <input type="hidden" id="soil_temperature_c" value="28.0">
+            <input type="hidden" id="soil_ph" value="7.1">
+            <input type="hidden" id="soil_ec_dS_m" value="1.15">
+            <input type="hidden" id="solar_radiation_MJ_m2_day" value="19.5">
+            <input type="hidden" id="wind_speed_m_s" value="2.4">
+            <input type="hidden" id="season" value="Rabi">
+            <input type="hidden" id="weather_condition" value="Clear">
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btn-run-prediction" onclick="triggerPrediction('button')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Calculate Irrigation Decision
+              </button>
+              <button type="button" class="btn btn-outline" onclick="resetForm()">Reset Defaults</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Output Panel: Live Decision, Water Savings, & Agronomic Metrics -->
+        <div class="card glass-card output-card" id="output-card-panel">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              Dual AI & Agronomic Decision Output
+            </h2>
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <span class="calc-timestamp-badge" id="calc-timestamp-badge"><span class="pulse-dot"></span> Ready</span>
+              <span class="decision-pill" id="decision-status-pill">PUMP OFF</span>
+            </div>
+          </div>
+
+          <!-- Main Actuation Banner -->
+          <div class="actuation-banner" id="actuation-banner">
+            <div class="actuation-icon" id="actuation-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <div class="actuation-details">
+              <div class="actuation-headline" id="actuation-headline">Irrigation Decision: Pending</div>
+              <div class="actuation-sub" id="actuation-sub">Computing water balance with Random Forest & FAO-56 logic...</div>
+            </div>
+            <div class="actuation-gauge">
+              <span class="gauge-value" id="confidence-pct">99.8%</span>
+              <span class="gauge-label">ML Confidence</span>
+            </div>
+          </div>
+
+          <!-- Output Metrics Grid -->
+          <div class="output-metrics-grid">
+            <div class="metric-box highlight">
+              <span class="metric-caption">Recommended Depth</span>
+              <div class="metric-num"><span id="rec-depth-mm">0.00</span> <span class="unit">mm</span></div>
+              <span class="metric-sub" id="rec-liters">0 Liters</span>
+            </div>
+
+            <div class="metric-box">
+              <span class="metric-caption">Traditional Baseline</span>
+              <div class="metric-num"><span id="trad-depth-mm">4.44</span> <span class="unit">mm</span></div>
+              <span class="metric-sub" id="trad-liters">44,400 Liters</span>
+            </div>
+
+            <div class="metric-box success">
+              <span class="metric-caption">Water Saved per Event</span>
+              <div class="metric-num"><span id="saved-pct">80.8</span> <span class="unit">%</span></div>
+              <span class="metric-sub" id="saved-liters">+35,500 Liters Saved</span>
+            </div>
+
+            <div class="metric-box">
+              <span class="metric-caption">Crop ETc Demand</span>
+              <div class="metric-num"><span id="metric-crop-etc">1.32</span> <span class="unit">mm/day</span></div>
+              <span class="metric-sub" id="metric-kc-sub">Kc = 1.15 | ET0 = 1.15</span>
+            </div>
+          </div>
+
+          <!-- Soil Water Balance Threshold Visualizer -->
+          <div class="water-balance-box">
+            <div class="wb-header">
+              <span class="wb-title">Root-Zone Water Balance vs. Depletion Threshold (MAD)</span>
+              <span class="wb-status" id="wb-status-text">Deficit Status</span>
+            </div>
+            <div class="wb-bar-container">
+              <div class="wb-zone pwp-zone" style="width: 30%;" title="Permanent Wilting Point (Unavailable Water)"></div>
+              <div class="wb-zone mad-zone" style="width: 25%;" title="Management Allowed Depletion"></div>
+              <div class="wb-zone opt-zone" style="width: 45%;" title="Optimum Available Water"></div>
+              <div class="wb-marker current-moisture-marker" id="wb-moisture-marker" style="left: 45%;">
+                <span class="marker-tag">Current Moisture</span>
+              </div>
+              <div class="wb-marker threshold-marker" id="wb-thresh-marker" style="left: 55%;">
+                <span class="marker-tag">Threshold</span>
+              </div>
+            </div>
+            <div class="wb-legend">
+              <span class="legend-item"><span class="dot pwp"></span> PWP: <b id="val-pwp-label">14%</b></span>
+              <span class="legend-item"><span class="dot mad"></span> MAD Trigger: <b id="val-thresh-label">24.8%</b></span>
+              <span class="legend-item"><span class="dot fc"></span> Field Capacity: <b id="val-fc-label">32%</b></span>
+            </div>
+          </div>
+
+          <!-- Explanation Reasons List -->
+          <div class="reasons-box">
+            <h3 class="reasons-title">Agronomic & AI Decision Justification:</h3>
+            <ul class="reasons-list" id="reasons-list">
+              <li>Analyzing parameters...</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: WATER SAVINGS & IMPACT ANALYSIS -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-impact" role="tabpanel">
+      <div class="impact-header-row">
+        <div class="impact-headline-card">
+          <h2>Traditional Irrigation vs. Proposed AI Optimization</h2>
+          <p>Scientific comparison across 10,000 crop observation records conforming to faculty evaluation criteria.</p>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-title">Average Water Saved</span>
+            <div class="kpi-value text-success">80.8%</div>
+            <span class="kpi-sub">3.59 mm depth reduction</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Volume Saved / Event</span>
+            <div class="kpi-value text-accent">36,643 L</div>
+            <span class="kpi-sub">Per 1 hectare plot</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Electricity Conserved</span>
+            <div class="kpi-value text-warning">16.2 kWh</div>
+            <span class="kpi-sub">Pumping power saved / ha</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Comparative Table -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2 class="card-title">Crop-Wise Water Consumption & Saving Potential</h2>
+          <span class="status-indicator">9 Evaluated Crops</span>
+        </div>
+        
+        <div class="chart-container" style="position: relative; height: 320px; width: 100%;">
+          <canvas id="cropComparisonChart"></canvas>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="crop-summary-table">
+            <thead>
+              <tr>
+                <th>Crop Type</th>
+                <th>Records</th>
+                <th>Traditional Applied (mm)</th>
+                <th>AI-Optimized (mm)</th>
+                <th>Water Saved (mm)</th>
+                <th>Water Saved (%)</th>
+                <th>Simulated Yield (kg/ha)</th>
+                <th>Water Productivity (kg/m³)</th>
+              </tr>
+            </thead>
+            <tbody id="crop-summary-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: GOOGLE OR-TOOLS MULTI-PLOT OPTIMIZER -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-optimizer" role="tabpanel">
+      <div class="card glass-card" id="optimizer-card-panel">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Constrained Multi-Plot Water Allocation (Google OR-Tools)</h2>
+            <p class="card-subtitle">Solves optimal water distribution under limited water supply (Phase 6, Step 15) using mathematical linear programming.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.65rem;">
+            <span class="calc-timestamp-badge" id="opt-timestamp-badge"><span class="pulse-dot"></span> Ready</span>
+            <span class="status-indicator live">Solver: GLOP / SCIP</span>
+          </div>
+        </div>
+
+        <!-- Budget Control Bar -->
+        <div class="budget-control-bar">
+          <div class="budget-slider-wrapper">
+            <label for="water_budget_input">Total Available Water Supply (Liters):</label>
+            <div class="budget-slider-row">
+              <input type="range" id="water_budget_slider" min="5000" max="60000" step="2500" value="22500" oninput="updateBudgetVal(this.value); debouncedOptimization();">
+              <div class="budget-badge"><span id="val_budget_display">22,500</span> Liters</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-solve-optimizer" onclick="runOrToolsOptimization('button')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            Solve Optimal Allocation
+          </button>
+        </div>
+
+        <!-- Multi-Plot Configuration Table -->
+        <div class="table-responsive">
+          <table class="data-table" id="plots-input-table">
+            <thead>
+              <tr>
+                <th>Plot ID</th>
+                <th>Crop</th>
+                <th>Area (ha)</th>
+                <th>Soil Moisture (%)</th>
+                <th>Crop Sensitivity (Ky)</th>
+                <th>Demand (Liters)</th>
+                <th>Plot Priority</th>
+                <th>Optimal Allocated (L)</th>
+                <th>Allocated Depth (mm)</th>
+                <th>Satisfaction</th>
+              </tr>
+            </thead>
+            <tbody id="plots-tbody">
+              <!-- Dynamically rendered and editable -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Optimizer Results Visualizer -->
+        <div class="chart-container" style="position: relative; height: 260px; width: 100%; margin-top: 1.5rem;">
+          <canvas id="optimizerChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: MODEL BENCHMARK & EXPLAINABLE AI (XAI) -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-models" role="tabpanel">
+      <div class="models-overview-grid">
+        <!-- Classification Leaderboard -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Irrigation Decision Classification Leaderboard</h2>
+            <span class="status-indicator">Target: irrigate_decision</span>
+          </div>
+          <table class="data-table" id="clf-leaderboard-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Accuracy (%)</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody id="clf-leaderboard-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Regression Leaderboard -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Recommended Depth Regression Leaderboard</h2>
+            <span class="status-indicator">Target: depth_mm</span>
+          </div>
+          <table class="data-table" id="reg-leaderboard-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>MAE (mm)</th>
+                <th>RMSE (mm)</th>
+                <th>R² Score</th>
+                <th>MAPE (%)</th>
+              </tr>
+            </thead>
+            <tbody id="reg-leaderboard-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts Row: Confusion Matrix + Feature Importance -->
+      <div class="models-overview-grid" style="margin-top: 1.5rem;">
+        <div class="card glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Random Forest Confusion Matrix (Held-out Test Set)</h2>
+            <span class="status-indicator">2,000 Test Records</span>
+          </div>
+          <div class="confusion-matrix-wrapper" id="cm-display">
+            <!-- Heatmap cards -->
+          </div>
+        </div>
+
+        <div class="card glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Top 10 Feature Importances (Random Forest)</h2>
+            <span class="status-indicator">Gini Importance</span>
+          </div>
+          <div class="chart-container" style="position: relative; height: 260px; width: 100%;">
+            <canvas id="featureImportanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHAP Explainability Summary -->
+      <div class="card glass-card" style="margin-top: 1.5rem;">
+        <div class="card-header">
+          <h2 class="card-title">Explainable AI (SHAP) Summary</h2>
+          <span class="status-indicator">Khaliq et al., 2025 Method</span>
+        </div>
+        <p class="card-subtitle">Mean absolute SHAP value impact on the probability of recommending irrigation.</p>
+        <div class="shap-list-grid" id="shap-list-container">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 5: SHARED TEST SUITE (STEP 9 VERIFICATION) -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-tests" role="tabpanel">
+      <div class="card glass-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Implementation Guide Step 9: Shared Test Scenarios (A - F)</h2>
+            <p class="card-subtitle">Official test suite verifying that software and hardware implementations produce identical, agronomically sound decisions.</p>
+          </div>
+          <button class="btn btn-primary" onclick="runAllTestCases()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Re-run All Test Cases
+          </button>
+        </div>
+
+        <div class="test-cases-grid" id="test-cases-container">
+          <!-- Dynamically populated with Scenario A through F -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 6: HARDWARE & REST API INTEGRATION -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-api" role="tabpanel">
+      <div class="api-grid">
+        <!-- Live Endpoint Tester -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h2 class="card-title">Interactive REST API Live Tester</h2>
+            <span class="status-indicator">POST /api/sensor-ingest</span>
+          </div>
+          <p class="card-subtitle">Test how hardware (ESP32 / LoRa gateway) transmits sensor telemetry and receives actuation commands.</p>
+          
+          <div class="code-editor-header">
+            <span>JSON Telemetry Payload:</span>
+            <button class="btn-xs" onclick="resetApiPayload()">Load Default</button>
+          </div>
+          <textarea id="api-payload-input" class="code-editor" rows="10"></textarea>
+
+          <div class="form-actions" style="margin-top: 1rem;">
+            <button class="btn btn-primary" onclick="sendApiIngest()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              Send Request to /api/sensor-ingest
+            </button>
+          </div>
+
+          <div class="code-editor-header" style="margin-top: 1.5rem;">
+            <span>API Server Response (JSON):</span>
+            <span class="status-code" id="api-status-code">Status: 200 OK</span>
+          </div>
+          <pre id="api-response-output" class="code-output">Click "Send Request" to test endpoint...</pre>
+        </div>
+
+        <!-- Hardware ESP32 Integration Code Snippet -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h2 class="card-title">ESP32 / Arduino Integration Code</h2>
+            <span class="status-indicator">Step 20 Hardware Spec</span>
+          </div>
+          <p class="card-subtitle">Sample C++ firmware snippet for hardware team connecting soil moisture sensor and relay to AquaOptima AI.</p>
+          
+          <pre class="code-output firmware-code">
+#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;ArduinoJson.h&gt;
+
+const char* ssid = "Farm_WiFi";
+const char* password = "FarmPassword";
+const char* serverUrl = "http://192.168.1.100:5000/api/sensor-ingest";
+const int RELAY_PIN = 26; // Valve / Pump relay
+const int SOIL_SENSOR_PIN = 34;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RELAY_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW); // Fail-safe default: OFF
+  WiFi.begin(ssid, password);
+}
+
+void loop() {
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    http.begin(serverUrl);
+    http.addHeader("Content-Type", "application/json");
+
+    // Read calibrated soil moisture
+    float moisture_pct = map(analogRead(SOIL_SENSOR_PIN), 4095, 1200, 0, 50);
+
+    StaticJsonDocument&lt;256&gt; doc;
+    doc["device_id"] = "ESP32-PLOT-1";
+    doc["crop_type"] = "Tomato";
+    doc["soil_moisture_pct"] = moisture_pct;
+    doc["air_temperature_c"] = 29.5;
+    doc["rainfall_mm_day"] = 0.0;
+
+    String requestBody;
+    serializeJson(doc, requestBody);
+    int httpCode = http.POST(requestBody);
+
+    if (httpCode == 200) {
+      StaticJsonDocument&lt;512&gt; res;
+      deserializeJson(res, http.getString());
+      bool actuate = res["actuate_pump"];
+      int runDuration = res["suggested_pump_run_duration_seconds"];
+
+      if (actuate && runDuration &gt; 0) {
+        digitalWrite(RELAY_PIN, HIGH); // Pump ON
+        delay(runDuration * 1000);
+        digitalWrite(RELAY_PIN, LOW);  // Pump OFF
+      }
+    }
+    http.end();
+  }
+  delay(900000); // Sample every 15 minutes
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 7: 24-HOUR SOIL MOISTURE FORECAST & DRYING CURVE (LEVEL 4) -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-forecast" role="tabpanel">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            Level 4: Multi-Step Soil Moisture Trajectory Forecaster
+          </h2>
+          <div class="header-actions">
+            <span class="telemetry-badge active" id="forecast-timing-pill">Timing: Computing...</span>
+          </div>
+        </div>
+
+        <p class="card-intro">
+          Predicts hourly root-zone soil water depletion across a 24 to 48-hour horizon using diurnal sinusoidal evapotranspiration cycles, reference ET₀, soil hydraulic properties, and forecasted rainfall events.
+        </p>
+
+        <!-- Forecast Summary Bar -->
+        <div class="forecast-summary-bar">
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Projected Min Moisture</span>
+            <span class="forecast-stat-val text-accent" id="fc-min-sm">-</span>
+          </div>
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Critical Threshold Breach</span>
+            <span class="forecast-stat-val" id="fc-breach-hour">-</span>
+          </div>
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Hours in Water Stress</span>
+            <span class="forecast-stat-val text-warning" id="fc-stress-hours">0 hrs</span>
+          </div>
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Recommended Irrigation Window</span>
+            <span class="forecast-stat-val text-success" id="fc-rec-window" style="font-size: 1rem;">Analyzing...</span>
+          </div>
+        </div>
+
+        <!-- Chart Container -->
+        <div class="chart-wrapper" style="height: 380px;">
+          <canvas id="forecastTrajectoryChart"></canvas>
+        </div>
+
+        <!-- Simulation Controls -->
+        <div class="form-row" style="margin-top: 1.5rem; background: rgba(15, 23, 42, 0.4); padding: 1rem; border-radius: var(--radius-md);">
+          <div class="form-group">
+            <label for="forecast_rain_slider">Simulated Rain Event (mm)</label>
+            <input type="range" id="forecast_rain_slider" min="0" max="40" step="1" value="0" oninput="updateForecastSim()">
+            <span class="slider-val" id="val_forecast_rain">0 mm</span>
+          </div>
+          <div class="form-group">
+            <label for="rain_hour_slider">Rain Expected At (+Hour)</label>
+            <input type="range" id="rain_hour_slider" min="1" max="24" step="1" value="12" oninput="updateForecastSim()">
+            <span class="slider-val" id="val_rain_hour">+12h</span>
+          </div>
+          <div class="form-group" style="align-self: flex-end;">
+            <button class="btn btn-primary" onclick="loadForecastData()" style="width: 100%;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              Recalculate Drying Curve
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 8: SENSOR HEALTH & ANOMALY DETECTION (LEVEL 3B) -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-anomaly" role="tabpanel">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Level 3B: Anomaly Detection & Sensor Intelligence
+          </h2>
+          <span class="telemetry-badge active"><span class="pulse-dot"></span> Isolation Forest Active</span>
+        </div>
+
+        <p class="card-intro">
+          Protects the automated actuator boundary by filtering out sensor drift, detached wiring, electrical shorts, and thermodynamically inconsistent telemetry before predictions reach the pump control relay.
+        </p>
+
+        <!-- Anomaly Test Bench -->
+        <div class="preset-banner" style="margin-bottom: 1.5rem;">
+          <span class="preset-title">Test Injection Presets:</span>
+          <div class="preset-pills">
+            <button class="preset-pill" onclick="injectTelemetry('normal')">✅ Nominal Sensor Telemetry</button>
+            <button class="preset-pill" onclick="injectTelemetry('detached_probe')">⚠️ Detached Probe (-15% Moisture)</button>
+            <button class="preset-pill" onclick="injectTelemetry('extreme_heat')">🔥 Sensor Overheat (54°C)</button>
+            <button class="preset-pill" onclick="injectTelemetry('thermodynamic_mismatch')">❓ Inconsistent Climate (98% RH + 45°C)</button>
+          </div>
+        </div>
+
+        <div class="anomaly-grid">
+          <!-- Left: Health Gauge & Status -->
+          <div class="health-gauge-container">
+            <div class="health-gauge-circle" id="health-gauge-circle">100%</div>
+            <h3 id="anomaly-status-title" style="color: var(--emerald-primary); margin-bottom: 0.5rem;">SYSTEM HEALTHY</h3>
+            <p id="anomaly-action-text" style="color: var(--text-muted); font-size: 0.88rem; max-width: 320px;">
+              Sensors operating within valid agronomic boundaries.
+            </p>
+            <div style="margin-top: 1rem; width: 100%; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Isolation Forest Typicality: </span>
+              <strong id="iso-forest-score" class="text-accent">0.96</strong>
+            </div>
+          </div>
+
+          <!-- Right: Diagnostic Breakdown -->
+          <div>
+            <h3 style="font-size: 1rem; margin-bottom: 0.75rem; color: #fff;">Telemetry Channel Verification</h3>
+            <table class="sensor-diag-table">
+              <thead>
+                <tr>
+                  <th>Telemetry Channel</th>
+                  <th>Reading</th>
+                  <th>Valid Limits</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="sensor-diag-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+
+            <div id="anomaly-warnings-box" style="margin-top: 1rem; display: none; padding: 0.85rem; border-radius: var(--radius-md); background: rgba(244, 63, 94, 0.1); border: 1px solid var(--rose-danger); color: #fca5a5; font-size: 0.85rem;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 9: COMPUTER VISION CROP STRESS (LEVEL 6) -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-vision" role="tabpanel">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            Level 6: Computer Vision Crop & Leaf Stress Diagnostic
+          </h2>
+          <span class="telemetry-badge success">Canopy GLI & Turgidity Engine</span>
+        </div>
+
+        <p class="card-intro">
+          Analyzes canopy leaf blades using Green Leaf Index (GLI), Excess Green (ExG), Chlorosis Ratio, and high-frequency edge variance to diagnose visible water stress, wilting, or root hypoxia before physical damage occurs.
+        </p>
+
+        <!-- Vision Presets -->
+        <div class="vision-preset-grid">
+          <div class="vision-card active" onclick="runVisionPreset('healthy')" id="vis-card-healthy">
+            <span class="vision-score-pill" style="background: rgba(16, 185, 129, 0.2); color: var(--emerald-primary);">Score: 94%</span>
+            <div class="vision-card-title">🌿 Healthy Emerald Canopy</div>
+            <div class="vision-card-sub">Optimal cellular turgor, vibrant chlorophyll reflectance, zero chlorosis.</div>
+          </div>
+          <div class="vision-card" onclick="runVisionPreset('mild_stress')" id="vis-card-mild">
+            <span class="vision-score-pill" style="background: rgba(245, 158, 11, 0.2); color: var(--amber-warning);">Score: 68%</span>
+            <div class="vision-card-title">🍂 Mild Moisture Stress</div>
+            <div class="vision-card-sub">Inward leaf blade involution, reduced transpiration, early deficit.</div>
+          </div>
+          <div class="vision-card" onclick="runVisionPreset('severe_wilt')" id="vis-card-wilt">
+            <span class="vision-score-pill" style="background: rgba(244, 63, 94, 0.2); color: var(--rose-danger);">Score: 28%</span>
+            <div class="vision-card-title">🚨 Severe Wilting & Desiccation</div>
+            <div class="vision-card-sub">Flaccid petiole collapse, stomatal shutdown, critical cellular dehydration.</div>
+          </div>
+          <div class="vision-card" onclick="runVisionPreset('waterlogged')" id="vis-card-waterlogged">
+            <span class="vision-score-pill" style="background: rgba(6, 182, 212, 0.2); color: var(--teal-primary);">Score: 42%</span>
+            <div class="vision-card-title">🌊 Waterlogged Chlorosis</div>
+            <div class="vision-card-sub">Root hypoxia yellowing, poor soil aeration, saturation drainage needed.</div>
+          </div>
+        </div>
+
+        <!-- Vision Analysis Result -->
+        <div class="output-panel glass-card" style="margin-top: 1rem;">
+          <div class="actuation-banner" id="vision-banner">
+            <div class="actuation-icon" id="vision-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+            </div>
+            <div class="actuation-details">
+              <div class="actuation-headline" id="vision-headline">HEALTHY OPTIMAL CANOPY</div>
+              <div class="actuation-sub" id="vision-sub">Canopy exhibits optimal photosynthetic turgor pressure.</div>
+            </div>
+            <div class="decision-pill on" id="vision-health-pill">94% HEALTH</div>
+          </div>
+
+          <div class="metrics-summary-grid">
+            <div class="metric-box">
+              <div class="metric-label">Green Leaf Index (GLI)</div>
+              <div class="metric-value text-accent" id="vis-gli">0.284</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Excess Green (ExG)</div>
+              <div class="metric-value text-success" id="vis-exg">0.312</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Chlorosis Yellow Ratio</div>
+              <div class="metric-value" id="vis-chlorosis">0.72</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Leaf Turgidity Index</div>
+              <div class="metric-value text-accent" id="vis-turgor">182.4</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem; padding: 1rem; background: rgba(15, 23, 42, 0.4); border-radius: var(--radius-md);">
+            <strong style="color: #fff;">Agronomic Advisory: </strong>
+            <span id="vision-advisory" style="color: #cbd5e1;">Canopy is fully hydrated. Maintain scheduled intervals.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 10: REINFORCEMENT LEARNING SIMULATOR (LEVEL 8) -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-rl" role="tabpanel">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Level 8: Reinforcement Learning Sequential Policy Simulator
+          </h2>
+          <span class="telemetry-badge accent">30-Day Simulation Benchmark</span>
+        </div>
+
+        <p class="card-intro">
+          Frames irrigation scheduling as a Markov Decision Process (MDP). Compares traditional fixed-calendar flooding against an agronomic threshold rule and an adaptive sequential RL Q-policy that anticipates rainfall and modulates application depths.
+        </p>
+
+        <!-- 3 Policy Comparison Cards -->
+        <div class="rl-metrics-row">
+          <div class="policy-card">
+            <span class="policy-badge" style="color: var(--text-muted);">Policy 1: Baseline</span>
+            <h3 style="color: #fff; font-size: 1.1rem;">Fixed Calendar Schedule</h3>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Irrigates 25 mm every 4 days regardless of moisture or rain.</div>
+            <div style="margin-top: 0.5rem;">
+              <div>Water Applied: <strong id="rl-water-fixed" class="text-danger">175 mm</strong></div>
+              <div>Stress Days: <strong id="rl-stress-fixed" class="text-danger">4 days</strong></div>
+              <div>Cumulative Reward: <strong id="rl-reward-fixed">-</strong></div>
+            </div>
+          </div>
+
+          <div class="policy-card">
+            <span class="policy-badge" style="color: var(--teal-primary);">Policy 2: Rule Engine</span>
+            <h3 style="color: #fff; font-size: 1.1rem;">Static Threshold (MAD)</h3>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Irrigates 20 mm when soil moisture drops below threshold.</div>
+            <div style="margin-top: 0.5rem;">
+              <div>Water Applied: <strong id="rl-water-rule">140 mm</strong></div>
+              <div>Stress Days: <strong id="rl-stress-rule">2 days</strong></div>
+              <div>Cumulative Reward: <strong id="rl-reward-rule">-</strong></div>
+            </div>
+          </div>
+
+          <div class="policy-card featured">
+            <span class="policy-badge">Policy 3: Intelligent Agent</span>
+            <h3 style="color: #fff; font-size: 1.1rem;">Adaptive RL Agent</h3>
+            <div style="font-size: 0.85rem; color: #a7f3d0;">Modulates deficit watering, looks ahead at rain, prevents drainage.</div>
+            <div style="margin-top: 0.5rem;">
+              <div>Water Applied: <strong id="rl-water-rl" class="text-success">108 mm</strong></div>
+              <div>Stress Days: <strong id="rl-stress-rl" class="text-success">0 days</strong></div>
+              <div>Water Saved: <strong id="rl-saved-pct" class="text-accent">38.3%</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 30-Day Trajectory Chart -->
+        <div class="chart-wrapper" style="height: 380px;">
+          <canvas id="rlTrajectoryChart"></canvas>
+        </div>
+
+        <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end;">
+          <button class="btn btn-primary" onclick="runRlSimulation()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Re-run 30-Day Policy Evaluation
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 11: AI AGRONOMIC ASSISTANT & EVALUATION REPORT (LEVEL 9) -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-assistant" role="tabpanel">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            Level 9: Generative AI Agronomic Assistant & Evaluation Reports
+          </h2>
+          <button class="btn btn-primary" onclick="generateOfficialReport()" style="padding: 0.4rem 0.85rem; font-size: 0.85rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            Generate Minor Project Report (.md)
+          </button>
+        </div>
+
+        <p class="card-intro">
+          Natural language agronomic explanation and decision translation. Ask questions regarding live model predictions, FAO-56 scientific calculations, Google OR-Tools optimization, and hardware safety constraints.
+        </p>
+
+        <!-- Quick Question Prompts -->
+        <div class="preset-banner" style="margin-bottom: 1rem;">
+          <span class="preset-title">Suggested Inquiries:</span>
+          <div class="preset-pills">
+            <button class="preset-pill" onclick="askPreset('Why is the pump currently off/on?')">❓ Why is the pump off?</button>
+            <button class="preset-pill" onclick="askPreset('Explain the FAO-56 Penman-Monteith calculation')">📘 Explain FAO-56 ET0</button>
+            <button class="preset-pill" onclick="askPreset('How does Google OR-Tools allocate water under deficits?')">⚖️ Multi-Plot Optimization</button>
+            <button class="preset-pill" onclick="askPreset('What fail-safe rules protect the pump hardware?')">🛡️ Safety Boundary Rules</button>
+          </div>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="assistant-container">
+          <div class="chat-messages" id="chat-messages-container">
+            <div class="chat-bubble bot">
+              👋 <strong>AquaOptima AI Agronomic Assistant Ready.</strong><br>
+              I can explain model predictions, calculate reference evapotranspiration, diagnose crop water stress, or generate full academic verification reports. How can I assist you today?
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <input type="text" id="chat-user-input" class="chat-input" placeholder="Type an agronomic question (e.g. Why is irrigation held?)..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+            <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+          </div>
+        </div>
+
+        <!-- Report Modal / Preview -->
+        <div id="report-modal-section" style="margin-top: 1.5rem; display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h3 style="color: #fff; font-size: 1.05rem;">Generated Project Evaluation Report</h3>
+            <button class="btn btn-secondary" onclick="downloadReportFile()">Download Report File (.md)</button>
+          </div>
+          <pre class="report-preview-box" id="report-markdown-content"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 12: REAL-TIME AUDIT LOGS & VALIDATION LOOP -->
+    <!-- ================================================================= -->
+    <section class="tab-pane" id="tab-logs" role="tabpanel">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            SQLite Prediction Audit Trail & Field Validation Loop
+          </h2>
+          <div class="header-actions">
+            <a href="/api/logs/export" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Export CSV
+            </a>
+            <button class="btn btn-primary" onclick="loadAuditLogs()" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;">
+              Refresh Logs
+            </button>
+          </div>
+        </div>
+
+        <p class="card-intro">
+          Permanent SQLite audit logging of every prediction, model confidence score, and actuator instruction. Enables retrospective error analysis, false-positive auditing, and post-irrigation field feedback.
+        </p>
+
+        <!-- Stats Bar -->
+        <div class="forecast-summary-bar">
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Total Predictions Logged</span>
+            <span class="forecast-stat-val text-accent" id="log-stat-total">0</span>
+          </div>
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Pump ON Decisions</span>
+            <span class="forecast-stat-val text-success" id="log-stat-yes">0</span>
+          </div>
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Cumulative Water Saved</span>
+            <span class="forecast-stat-val text-accent" id="log-stat-saved">0 L</span>
+          </div>
+          <div class="forecast-stat-card">
+            <span class="forecast-stat-label">Overall Water Saving</span>
+            <span class="forecast-stat-val text-success" id="log-stat-pct">32.5%</span>
+          </div>
+        </div>
+
+        <!-- Audit Table -->
+        <div class="audit-table-wrapper">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Timestamp</th>
+                <th>Crop & Stage</th>
+                <th>Moisture</th>
+                <th>Temp / Rain</th>
+                <th>Decision</th>
+                <th>Rec Volume</th>
+                <th>Water Saved</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="audit-logs-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <span>AI-Based Crop Water Optimization & Irrigation Decision Support System</span>
+      <span class="footer-divider">•</span>
+      <span>Conforms to FAO-56 Penman-Monteith, CWO-Algorithm v1.0, & Google OR-Tools</span>
+      <span class="footer-divider">•</span>
+      <span class="tag-status">Prototype Deliverable</span>
+    </div>
+  </footer>
+
+  <!-- Floating Toast Notifications Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- App Script -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

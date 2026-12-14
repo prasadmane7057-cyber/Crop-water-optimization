@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaSense | Login</title>
+    <link rel="stylesheet" href="/static/css/auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo">💧</div>
+            <h1>AquaSense</h1>
+            <p class="subtitle">AI-Based Crop Water Optimization</p>
+
+            <div class="tabs">
+                <button id="loginTab" class="active"
+                        onclick="showForm('login')">Login</button>
+                <button id="signupTab"
+                        onclick="showForm('signup')">Sign Up</button>
+            </div>
+
+            <form id="loginForm" action="/login" method="POST">
+                <h2>Welcome Back!</h2>
+
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Enter your password" required>
+
+                <button type="submit" class="submit-btn">
+                    Login
+                </button>
+            </form>
+
+            <form id="signupForm" action="/register"
+                  method="POST" hidden>
+                <h2>Create Account</h2>
+
+                <label>Full Name</label>
+                <input type="text" name="name"
+                       placeholder="Enter your name" required>
+
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Minimum 8 characters"
+                       minlength="8" required>
+
+                <button type="submit" class="submit-btn">
+                    Create Account
+                </button>
+            </form>
+
+            <p class="footer-text">
+                Smart Irrigation | Sustainable Agriculture
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function showForm(type) {
+            const login = type === 'login';
+
+            document.getElementById('loginForm').hidden = !login;
+            document.getElementById('signupForm').hidden = login;
+
+            document.getElementById('loginTab')
+                .classList.toggle('active', login);
+
+            document.getElementById('signupTab')
+                .classList.toggle('active', !login);
+        }
+    </script>
+</body>
+</html>
