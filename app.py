@@ -44,10 +44,10 @@ from assistant_engine import answer_agronomic_query, generate_comprehensive_proj
 app = Flask(__name__, template_folder='templates',
             static_folder='static')
 
-app.secret_key = os.environ.get(
-    'FLASK_SECRET_KEY',
-    'local-development-secret-change-this'
-)
+secret_key = os.environ.get('FLASK_SECRET_KEY')
+if os.environ.get('VERCEL') == '1' and not secret_key:
+    raise RuntimeError('FLASK_SECRET_KEY must be configured on Vercel.')
+app.secret_key = secret_key or 'local-development-secret-change-this'
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -123,7 +123,8 @@ def login():
     password = request.form.get('password', '')
 
     conn = database.get_db_connection()
-    user = conn.execute(
+    user = database.execute(
+        conn,
         'SELECT * FROM users WHERE email = ?',
         (email,)
     ).fetchone()
@@ -156,7 +157,8 @@ def register():
     conn = database.get_db_connection()
 
     try:
-        conn.execute(
+        database.execute(
+            conn,
             '''INSERT INTO users
                (name, email, password_hash)
                VALUES (?, ?, ?)''',
